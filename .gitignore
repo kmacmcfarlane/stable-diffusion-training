@@ -1,0 +1,13 @@
+/.claude-sandbox/
+.claude/worktrees/
+
+# create-repo: Claude Code personal files, secrets, editor and OS files
+.claude/settings.local.json
+CLAUDE.local.md
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.swp
+*~
