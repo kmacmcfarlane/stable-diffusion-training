@@ -34,19 +34,21 @@ HTML = r"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>__TITLE__</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#141418;color:#e6e6ea;font:14px/1.5 system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:#141418;color:#e6e6ea;font:14px/1.5 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,hr,#tabs{flex:0 0 auto}
 header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#1c1c22;border-bottom:1px solid #2c2c34}
 header h1{font-size:15px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button{background:#2a2a33;color:#e6e6ea;border:1px solid #3a3a46;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer}
 button:hover{background:#353542}
 #count{color:#9a9aa6;min-width:70px;text-align:center}
-#top{flex:0 0 52vh;display:flex;justify-content:center;align-items:center;padding:10px;background:#0e0e11}
-#top img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 2px 16px #000a}
+#top{flex:0 0 46vh;flex:0 0 46dvh;min-height:0;overflow:hidden;display:flex;justify-content:center;align-items:center;padding:8px;background:#0e0e11}
+#top img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 2px 16px #000a}
 hr{margin:0;border:0;border-top:3px solid #4a4a5a}
 #tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px;background:#1c1c22;border-bottom:1px solid #2c2c34}
 #tabs button{padding:4px 10px;font-size:13px}
 #tabs button.on{background:#4b6bdf;border-color:#4b6bdf;color:#fff}
-#bottom{flex:1;overflow:auto;padding:12px 14px}
+#bottom{flex:1 1 0;min-height:0;overflow:auto;padding:12px 14px}
 .spread{display:grid;grid-template-columns:repeat(var(--n),minmax(220px,1fr));gap:10px;align-items:start}
 .col{background:#1d1d24;border:1px solid #2c2c36;border-radius:8px;padding:10px}
 .col h3{margin:0 0 6px;font-size:13px;color:#9ab4ff}
@@ -58,7 +60,7 @@ ol{margin:0;padding-left:20px} li{margin:0 0 6px}
 li .pal{margin-top:2px}
 table.all{border-collapse:collapse;width:100%;table-layout:fixed}
 table.all th,table.all td{border:1px solid #2c2c36;padding:6px 8px;vertical-align:top;text-align:left}
-table.all th{background:#1d1d24;color:#9ab4ff;font-size:13px;position:sticky;top:-12px}
+table.all th{background:#1d1d24;color:#9ab4ff;font-size:13px;position:sticky;top:-12px;z-index:1}
 table.all td.k{width:140px;color:#9ab4ff;font-weight:600;background:#1a1a20}
 .warn{color:#ff7b7b}
 .muted{color:#9a9aa6}
