@@ -304,6 +304,10 @@ def list_images(paths: list[str]) -> list[Path]:
     return out
 
 
+def caption_files(d: Path) -> list[Path]:
+    return sorted(f for f in d.glob("*.json") if f.name != "check.json")
+
+
 def cmd_prompt(a):
     from PIL import Image
 
@@ -368,7 +372,7 @@ def cmd_check(a):
     tok = load_ideogram4_tokenizer()
     for d in map(Path, a.dirs):
         rows = []
-        for f in sorted(d.glob("*.json")):
+        for f in caption_files(d):
             raw = f.read_text(encoding="utf-8")
             warns = verifier.verify_raw(raw)
             msgs = [{"role": "user", "content": [{"type": "text", "text": raw}]}]
@@ -404,9 +408,7 @@ def cmd_variants(a):
     for name in a.names:
         out = Path(a.out) / name
         out.mkdir(parents=True, exist_ok=True)
-        for f in sorted(src.glob("*.json")):
-            if f.name == "check.json":
-                continue
+        for f in caption_files(src):
             cap = json.loads(f.read_text(encoding="utf-8"))
             (out / f.name).write_text(dumps(variant(cap, name)), encoding="utf-8")
 
