@@ -36,7 +36,7 @@ HTML = r"""<!DOCTYPE html>
 *{box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
 body{margin:0;background:#141418;color:#e6e6ea;font:14px/1.5 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
-header,hr,#tabs{flex:0 0 auto}
+header,#split,#tabs{flex:0 0 auto}
 header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#1c1c22;border-bottom:1px solid #2c2c34}
 header h1{font-size:15px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button{background:#2a2a33;color:#e6e6ea;border:1px solid #3a3a46;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer}
@@ -44,7 +44,12 @@ button:hover{background:#353542}
 #count{color:#9a9aa6;min-width:70px;text-align:center}
 #top{flex:0 0 46vh;flex:0 0 46dvh;min-height:0;overflow:hidden;display:flex;justify-content:center;align-items:center;padding:8px;background:#0e0e11}
 #top img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 2px 16px #000a}
-hr{margin:0;border:0;border-top:3px solid #4a4a5a}
+#split{position:relative;height:10px;cursor:row-resize;background:#1a1a20;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
+#split::before{content:"";display:block;width:100%;height:3px;background:#4a4a5a}
+#split:hover::before,#split.drag::before{background:#6d8cff}
+#split::after{content:"";position:absolute;width:40px;height:6px;border-top:2px solid #9a9aa6;border-bottom:2px solid #9a9aa6}
+body.dragging{cursor:row-resize;user-select:none}
+body.dragging img{pointer-events:none}
 #tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px;background:#1c1c22;border-bottom:1px solid #2c2c34}
 #tabs button{padding:4px 10px;font-size:13px}
 #tabs button.on{background:#4b6bdf;border-color:#4b6bdf;color:#fff}
@@ -70,10 +75,10 @@ table.all td.k{width:140px;color:#9ab4ff;font-weight:600;background:#1a1a20}
   <span id="count"></span>
   <button id="next" title="Next image (→)">Next ▶</button>
   <h1 id="name"></h1>
-  <span class="muted">← → image · ↑ ↓ field</span>
+  <span class="muted">← → image · ↑ ↓ field · drag the divider</span>
 </header>
 <div id="top"><img id="img" alt=""></div>
-<hr>
+<div id="split" title="Drag to resize; double-click to reset"></div>
 <div id="tabs"></div>
 <div id="bottom"></div>
 <script>
@@ -138,6 +143,26 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowDown") { field(1); e.preventDefault(); }
   else if (e.key === "ArrowUp") { field(-1); e.preventDefault(); }
 });
+// draggable divider between image and comparison panel; height remembered across reloads
+const top_ = document.getElementById("top"), split = document.getElementById("split");
+const clampTop = px => Math.max(60, Math.min(px, window.innerHeight - 160));
+const setTop = px => { top_.style.flexBasis = clampTop(px) + "px"; };
+const saved = +localStorage.getItem("viewerTopPx");
+if (saved) setTop(saved);
+split.addEventListener("pointerdown", e => {
+  e.preventDefault(); split.setPointerCapture(e.pointerId);
+  const startY = e.clientY, startH = top_.getBoundingClientRect().height;
+  split.classList.add("drag"); document.body.classList.add("dragging");
+  const move = ev => setTop(startH + ev.clientY - startY);
+  const up = () => {
+    split.removeEventListener("pointermove", move); split.removeEventListener("pointerup", up);
+    split.classList.remove("drag"); document.body.classList.remove("dragging");
+    localStorage.setItem("viewerTopPx", Math.round(top_.getBoundingClientRect().height));
+  };
+  split.addEventListener("pointermove", move); split.addEventListener("pointerup", up);
+});
+split.addEventListener("dblclick", () => { top_.style.flexBasis = ""; localStorage.removeItem("viewerTopPx"); });
+window.addEventListener("resize", () => { if (top_.style.flexBasis) setTop(parseFloat(top_.style.flexBasis)); });
 const h = location.hash.slice(1).split("/");
 if (h[0] && +h[0] >= 1 && +h[0] <= DATA.samples.length) i = +h[0] - 1;
 if (h[1]) { const k = VIEWS.findIndex(v => v[0] === h[1]); if (k >= 0) f = k; }
