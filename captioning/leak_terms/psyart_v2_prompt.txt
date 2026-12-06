@@ -1,0 +1,34 @@
+# Terms that appear as example values or motif vocabulary in prompt v2
+# (prompts/ideogram4_image_caption_v2.md) or datasets/psyart_v2.md, plus the genre words
+# the v3 dataset text still uses. One term per line, matched case-insensitively on word
+# boundaries; a trailing * matches any ending (symmetr* = symmetry, symmetrical).
+mystical
+cosmic
+intensely ornate
+ornate
+sacred geometry
+fractal recursion
+fractal*
+tessellat*
+filigree
+mandala*
+op-art
+moir*
+flower of life
+metatron*
+sri yantra
+spiral*
+concentric ring*
+chevron*
+third eye*
+lotus
+orb*
+symmetr*
+visionary
+psychedelic
+acrylic
+digital painting
+airbrush*
+ethereal
+dreamlike
+transcendent

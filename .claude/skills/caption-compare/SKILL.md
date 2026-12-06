@@ -18,6 +18,13 @@ captioner whose output passes `ideogram4_caption.py normalize` works.
   relatively.
 - `ratings_summary.py` — reads the operator's export and prints the field x captioner table,
   per-field winners, ranking and notes (`--md` for markdown).
+- `vocab_leak.py` — counts prompt vocabulary in captions, run against run (`--terms
+  leak_terms/<file>.txt`), and lists style words used in >=40% of a run's captions (stock words
+  that would train like an extra trigger). Same images + same captioner + only the prompt changed
+  = the difference is what the prompt contributed. Run it as a gate on a full caption set.
+- `review_page.py` — a static old-vs-new review page for a prompt revision: per image the two
+  captions field by field with term highlights, the reviewer's notes (`notes.json`), and the
+  vocabulary table. Use it to hand the operator a decision; use the sampler when they rate.
 - `compare_page.py` — the older all-images-on-one-page view with bbox overlays; only for boxed
   captions.
 
