@@ -43,7 +43,7 @@ def swatches(p):
     return "".join(f'<span class="sw" style="background:{html.escape(c)}" title="{html.escape(c)}"></span>' for c in p or [])
 
 
-def cell(name, stem, img_src, run_dir: Path, checks):
+def cell(name, stem, img_src, run_dir: Path, checks, open_details=False):
     f = run_dir / f"{stem}.json"
     if not f.exists():
         return f'<div class="cell"><h3>{html.escape(name)}</h3><div class="missing">no caption (unparseable or missing)</div></div>'
@@ -80,7 +80,7 @@ def cell(name, stem, img_src, run_dir: Path, checks):
 <div class="f"><b>{render_key}</b> {html.escape(sd.get(render_key,""))}</div>
 <div class="f"><b>lighting</b> {html.escape(sd.get("lighting",""))}</div>
 <div class="f"><b>palette</b> {swatches(sd.get("color_palette"))}</div>
-<details><summary>background + elements</summary>
+<details{" open" if open_details else ""}><summary>background + elements</summary>
 <div class="f"><b>background</b> {html.escape(cd.get("background",""))}</div><ol>{items}</ol></details>
 </div>"""
 
@@ -90,6 +90,7 @@ def main():
     ap.add_argument("--images", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="Ideogram 4 caption comparison")
+    ap.add_argument("--open", action="store_true", help="expand background + elements by default")
     ap.add_argument("runs", nargs="+", help="NAME=RUN_DIR")
     a = ap.parse_args()
     runs = [(n, Path(d)) for n, d in (r.split("=", 1) for r in a.runs)]
@@ -114,7 +115,7 @@ def main():
     for img in imgs:
         src = os.path.relpath(img, out.parent)
         parts.append(f'<h2>{html.escape(img.stem)}</h2><div class="row" style="--n:{len(runs)}">')
-        parts += [cell(n, img.stem, src, d, checks[n]) for n, d in runs]
+        parts += [cell(n, img.stem, src, d, checks[n], a.open) for n, d in runs]
         parts.append("</div>")
     parts.append("</body></html>")
     out.write_text("\n".join(parts), encoding="utf-8")
