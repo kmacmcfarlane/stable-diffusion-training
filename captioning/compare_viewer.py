@@ -134,8 +134,36 @@ const KEY = "captionRatings:" + DATA.id;
 const N = DATA.samples.length;
 let i = 0, f = 0;
 // state: r[stem][field][run] = 1 usable | 2 strong; none[stem][field] = true; notes[stem] = text
-let S = { r: {}, none: {}, notes: {}, blind: false };
-try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+// Imported or stored data is untrusted: keep only known images, fields and captioners, scores 1|2,
+// string notes; state objects have no prototype so keys like __proto__ are inert.
+const STEMS = new Set(DATA.samples.map(s => s.stem)), RUNS = new Set(DATA.runs);
+const RKEYS = new Set(FIELDS.filter(([k]) => k !== "_stats").map(([k]) => k));
+const dict = () => Object.create(null);
+function sanitize(o) {
+  const out = { r: dict(), none: dict(), notes: dict(), blind: !!(o && o.blind === true), shownDone: !!(o && o.shownDone === true) };
+  const put = (stem, k, r, v) => {
+    if (!STEMS.has(stem) || !RKEYS.has(k) || !RUNS.has(r) || !(v === 1 || v === 2)) return;
+    (out.r[stem] = out.r[stem] || dict());
+    (out.r[stem][k] = out.r[stem][k] || dict())[r] = v;
+  };
+  const markNone = (stem, k) => { if (STEMS.has(stem) && RKEYS.has(k)) (out.none[stem] = out.none[stem] || dict())[k] = true; };
+  if (!o || typeof o !== "object") return out;
+  if (Array.isArray(o.ratings)) for (const e of o.ratings) if (Array.isArray(e)) put(e[0], e[1], e[2], e[3]);   // export format
+  if (o.r && typeof o.r === "object") for (const stem of Object.keys(o.r)) {                                   // stored format
+    const fs = o.r[stem]; if (!fs || typeof fs !== "object") continue;
+    for (const k of Object.keys(fs)) { const rs = fs[k]; if (rs && typeof rs === "object") for (const r of Object.keys(rs)) put(stem, k, r, rs[r]); }
+  }
+  if (Array.isArray(o.none_usable)) for (const e of o.none_usable) if (Array.isArray(e)) markNone(e[0], e[1]);
+  if (o.none && typeof o.none === "object") for (const stem of Object.keys(o.none)) {
+    const fs = o.none[stem]; if (fs && typeof fs === "object") for (const k of Object.keys(fs)) if (fs[k] === true) markNone(stem, k);
+  }
+  if (o.notes && typeof o.notes === "object") for (const stem of Object.keys(o.notes)) {
+    if (STEMS.has(stem) && typeof o.notes[stem] === "string") out.notes[stem] = o.notes[stem].slice(0, 5000);
+  }
+  return out;
+}
+let S = sanitize(null);
+try { S = sanitize(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -169,7 +197,7 @@ function value(cap, key, stats) {
 // ---- ratings
 const rating = (stem, key, run) => ((S.r[stem] || {})[key] || {})[run] || 0;
 function setRating(stem, key, run, v) {
-  S.r[stem] = S.r[stem] || {}; S.r[stem][key] = S.r[stem][key] || {};
+  S.r[stem] = S.r[stem] || dict(); S.r[stem][key] = S.r[stem][key] || dict();
   if (v) S.r[stem][key][run] = v; else delete S.r[stem][key][run];
   if (v && S.none[stem]) delete S.none[stem][key];
   save();
@@ -178,7 +206,7 @@ const cycle = (stem, key, run) => setRating(stem, key, run, (rating(stem, key, r
 const fieldDone = (stem, key) => Object.keys((S.r[stem] || {})[key] || {}).length > 0 || !!(S.none[stem] || {})[key];
 const imageDone = stem => RATED.filter(([k]) => fieldDone(stem, k)).length;
 function toggleNone(stem, key) {
-  S.none[stem] = S.none[stem] || {};
+  S.none[stem] = S.none[stem] || dict();
   if (S.none[stem][key]) delete S.none[stem][key];
   else { S.none[stem][key] = true; if (S.r[stem]) delete S.r[stem][key]; }
   save();
@@ -194,6 +222,7 @@ function order(stem) {
   return runs;
 }
 const label = (run, pos) => S.blind ? `Captioner ${String.fromCharCode(65 + pos)}` : run;
+const cls = v => (v === 1 || v === 2) ? "r" + v : "";
 const badge = v => v === 2 ? `<span class="badge">★★ strong</span>` : v === 1 ? `<span class="badge">✓ usable</span>` : "";
 
 // ---- progress
@@ -221,7 +250,7 @@ function render() {
   document.getElementById("tabs").innerHTML = VIEWS.map((v, k) =>
     `<button class="${k === f ? "on" : ""} ${RATED.some(([rk]) => rk === v[0]) && fieldDone(s.stem, v[0]) ? "done" : ""}" data-k="${k}">${esc(v[1])}</button>`).join("") +
     `<span class="gap"></span><input id="note" placeholder="note for this image (saved)" value="${esc(S.notes[s.stem] || "")}">`;
-  document.getElementById("note").oninput = e => { const t = e.target.value; if (t) S.notes[s.stem] = t; else delete S.notes[s.stem]; save(); };
+  document.getElementById("note").oninput = e => { const t = e.target.value; if (t) S.notes[s.stem] = t.slice(0, 5000); else delete S.notes[s.stem]; save(); };
   const rateable = RATED.some(([k]) => k === key);
   let html;
   if (key === "_all") {
@@ -229,14 +258,14 @@ function render() {
       `<table class="all"><tr><th class="k"></th>${runs.map((r, p) => `<th>${esc(label(r, p))}</th>`).join("")}</tr>` +
       FIELDS.map(([k, lab]) => `<tr><td class="k">${esc(lab)}${k !== "_stats" && fieldDone(s.stem, k) ? " ✓" : ""}</td>${runs.map(r => {
         const v = k === "_stats" ? 0 : rating(s.stem, k, r);
-        return `<td class="${k === "_stats" ? "" : "rc"} ${v ? "r" + v : ""}" data-run="${esc(r)}" data-field="${k}">${badge(v)}${value(s.caps[r], k, s.stats[r])}</td>`;
+        return `<td class="${k === "_stats" ? "" : "rc"} ${cls(v)}" data-run="${esc(r)}" data-field="${k}">${badge(v)}${value(s.caps[r], k, s.stats[r])}</td>`;
       }).join("")}</tr>`).join("") + `</table>`;
   } else {
     html = (rateable ? `<p class="hint">Click a caption (or press its number): once = usable ✓, twice = strong ★★, third time clears. Press 0 if none is usable.</p>` : "") +
       `<div class="spread" style="--n:${runs.length}">` +
       runs.map((r, p) => {
         const v = rateable ? rating(s.stem, key, r) : 0;
-        return `<div class="col ${v ? "r" + v : ""}" data-run="${esc(r)}" data-field="${rateable ? key : ""}">${badge(v)}<h3>${rateable ? `<kbd>${p + 1}</kbd>` : ""}${esc(label(r, p))}</h3>${value(s.caps[r], key, s.stats[r])}</div>`;
+        return `<div class="col ${cls(v)}" data-run="${esc(r)}" data-field="${rateable ? key : ""}">${badge(v)}<h3>${rateable ? `<kbd>${p + 1}</kbd>` : ""}${esc(label(r, p))}</h3>${value(s.caps[r], key, s.stats[r])}</div>`;
       }).join("") + `</div>` +
       (rateable ? `<button class="nonebtn ${(S.none[s.stem] || {})[key] ? "on" : ""}" id="nonebtn">None usable for this field (0)</button>` : "");
   }
@@ -282,7 +311,7 @@ function showResults() {
   const colTot = r => RATED.reduce((a, [k]) => a + t[k][r].score, 0);
   const rowTot = k => runs.reduce((a, r) => a + t[k][r].score, 0);
   const grand = runs.reduce((a, r) => a + colTot(r), 0);
-  const cell = x => `<td class="heat" style="--a:${(x.score / max * 0.9).toFixed(2)}">${x.score}<div class="sub">✓${x.usable} ★${x.strong}</div></td>`;
+  const cell = x => `<td class="heat" style="--a:${(Number(x.score) / max * 0.9).toFixed(2)}">${Number(x.score)}<div class="sub">✓${Number(x.usable)} ★${Number(x.strong)}</div></td>`;
   let h = `<h2>Results</h2><div class="muted">Score per cell = usable ×1 + strong ×2, summed over ${N} images (max ${max} per cell). ` +
     `${progress() ? "All fields reviewed." : "Not finished yet: totals so far."}</div>`;
   h += `<h3>By field and captioner</h3><table class="res"><tr><th>Field</th>${runs.map(r => `<th>${esc(r)}</th>`).join("")}<th>Total</th></tr>` +
@@ -310,13 +339,11 @@ function showResults() {
   };
   document.getElementById("imp").onclick = () => document.getElementById("file").click();
   document.getElementById("file").onchange = async e => {
-    const o = JSON.parse(await e.target.files[0].text());
-    S.r = {}; S.none = {}; S.notes = o.notes || {};
-    for (const [stem, k, r, v] of o.ratings || []) setRating(stem, k, r, v);
-    for (const [stem, k] of o.none_usable || []) { S.none[stem] = S.none[stem] || {}; S.none[stem][k] = true; }
+    let o; try { o = JSON.parse(await e.target.files[0].text()); } catch (err) { alert("Not a JSON file."); return; }
+    const blind = S.blind; S = sanitize(o); S.blind = blind;
     save(); render(); showResults();
   };
-  document.getElementById("clr").onclick = () => { if (confirm("Clear every rating, 'none usable' mark and note on this page?")) { S = { r: {}, none: {}, notes: {}, blind: S.blind }; save(); render(); showResults(); } };
+  document.getElementById("clr").onclick = () => { if (confirm("Clear every rating, 'none usable' mark and note on this page?")) { const blind = S.blind; S = sanitize(null); S.blind = blind; save(); render(); showResults(); } };
   document.getElementById("close").onclick = hideResults;
 }
 const hideResults = () => document.getElementById("overlay").classList.remove("show");
