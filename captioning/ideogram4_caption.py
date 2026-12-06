@@ -178,7 +178,7 @@ def xyxy_to_yxyx(bbox) -> list[int] | None:
     return [y1, x1, y2, x2]
 
 
-def normalize(data: dict, bbox_order: str = "xyxy") -> dict:
+def normalize(data: dict, bbox_order: str = "xyxy", strip_bbox: bool = False) -> dict:
     """Coerce a parsed caption into the verifier's schema and key orders.
 
     bbox_order: 'xyxy' when the captioner was asked for x-first boxes (our prompt),
@@ -207,7 +207,7 @@ def normalize(data: dict, bbox_order: str = "xyxy") -> dict:
             continue
         etype = "text" if el.get("type") == "text" else "obj"
         out: dict = {"type": etype}
-        if "bbox" in el:
+        if "bbox" in el and not strip_bbox:
             box = xyxy_to_yxyx(el["bbox"]) if bbox_order == "xyxy" else xyxy_to_yxyx(
                 [el["bbox"][1], el["bbox"][0], el["bbox"][3], el["bbox"][2]] if isinstance(el["bbox"], list) and len(el["bbox"]) == 4 else None
             )
@@ -247,7 +247,7 @@ def variant(caption: dict, name: str) -> dict:
     return c
 
 
-VARIANTS = ("full", "no_bbox", "no_element_palette", "no_style_detail", "minimal")
+VARIANTS = ("full", "no_bbox", "no_element_palette", "no_style_detail", "minimal")  # no_bbox/minimal only matter for boxed captions
 
 
 # ---------------------------------------------------------------- captioning via OpenAI-compatible API
@@ -333,24 +333,36 @@ def cmd_caption(a):
             continue
         b64, w, h = encode_image(img, a.max_side)
         system, user = build_prompt(Path(a.prompt), aspect_ratio(w, h), instructions)
-        t0 = time.time()
-        rec = {"image": str(img), "model": a.model, "width": w, "height": h}
-        try:
-            resp = chat(a.base_url, a.model, system, user, b64, a.max_tokens, a.temperature, a.timeout, extra)
-            raw = resp["choices"][0]["message"].get("content") or ""
-            rec.update(usage=resp.get("usage"), finish=resp["choices"][0].get("finish_reason"))
-        except Exception as e:  # keep going; record the failure
-            raw = ""
-            rec["error"] = repr(e)
-        rec["seconds"] = round(time.time() - t0, 1)
-        (out / f"{stem}.raw.txt").write_text(raw, encoding="utf-8")
-        parsed = extract_json(raw)
+        rec = {"image": str(img), "model": a.model, "width": w, "height": h, "attempts": []}
+        raw, parsed = "", None
+        for attempt in range(a.retries + 1):
+            body = dict(extra)
+            temp = a.temperature + a.retry_temp_step * attempt
+            if attempt:
+                body["repeat_penalty"] = round(float(extra.get("repeat_penalty", 1.0)) + 0.05 * attempt, 3)
+            t0 = time.time()
+            att = {"temperature": temp, "repeat_penalty": body.get("repeat_penalty")}
+            try:
+                resp = chat(a.base_url, a.model, system, user, b64, a.max_tokens, temp, a.timeout, body)
+                raw = resp["choices"][0]["message"].get("content") or ""
+                att.update(usage=resp.get("usage"), finish=resp["choices"][0].get("finish_reason"))
+            except Exception as e:  # keep going; record the failure
+                raw = ""
+                att["error"] = repr(e)
+            att["seconds"] = round(time.time() - t0, 1)
+            parsed = extract_json(raw) if att.get("finish") != "length" else None
+            att["parsed"] = parsed is not None
+            rec["attempts"].append(att)
+            if parsed is not None:
+                break
+        rec["seconds"] = round(sum(x["seconds"] for x in rec["attempts"]), 1)
         rec["parsed"] = parsed is not None
+        (out / f"{stem}.raw.txt").write_text(raw, encoding="utf-8")
         if parsed is not None:
-            (out / f"{stem}.json").write_text(dumps(normalize(parsed, a.bbox_order)), encoding="utf-8")
+            (out / f"{stem}.json").write_text(dumps(normalize(parsed, a.bbox_order, a.strip_bbox)), encoding="utf-8")
         with open(out / "run.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
-        print(f"{stem}: {rec['seconds']}s parsed={rec['parsed']} {rec.get('error', '')}", flush=True)
+        print(f"{stem}: {rec['seconds']}s attempts={len(rec['attempts'])} parsed={rec['parsed']}", flush=True)
 
 
 def cmd_normalize(a):
@@ -361,7 +373,7 @@ def cmd_normalize(a):
             if parsed is None:
                 print(f"{d.name}/{stem}: unparseable")
                 continue
-            (d / f"{stem}.json").write_text(dumps(normalize(parsed, a.bbox_order)), encoding="utf-8")
+            (d / f"{stem}.json").write_text(dumps(normalize(parsed, a.bbox_order, a.strip_bbox)), encoding="utf-8")
 
 
 def cmd_check(a):
@@ -436,12 +448,16 @@ def main(argv=None):
     s.add_argument("--timeout", type=int, default=900)
     s.add_argument("--extra-body", help="JSON merged into the request body")
     s.add_argument("--bbox-order", choices=("xyxy", "yxyx"), default="xyxy")
+    s.add_argument("--strip-bbox", action="store_true", help="drop any bbox the model emits")
+    s.add_argument("--retries", type=int, default=2, help="extra tries when the reply is cut off or unparseable")
+    s.add_argument("--retry-temp-step", type=float, default=0.15)
     s.add_argument("--overwrite", action="store_true")
     s.set_defaults(fn=cmd_caption)
 
     s = sub.add_parser("normalize")
     s.add_argument("dirs", nargs="+")
     s.add_argument("--bbox-order", choices=("xyxy", "yxyx"), default="xyxy")
+    s.add_argument("--strip-bbox", action="store_true")
     s.set_defaults(fn=cmd_normalize)
 
     s = sub.add_parser("check")
