@@ -95,11 +95,35 @@ def extract_json(raw: str) -> dict | None:
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end <= start:
         return None
-    try:
-        obj = json.loads(text[start : end + 1])
-    except json.JSONDecodeError:
-        return None
-    return obj if isinstance(obj, dict) else None
+    for candidate in (text[start : end + 1], close_brackets(text[start:])):
+        try:
+            obj = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        return obj if isinstance(obj, dict) else None
+    return None
+
+
+def close_brackets(text: str) -> str:
+    """Append the closers a truncated or under-closed JSON object is missing (small models
+    sometimes drop the final brace). Strings are skipped; nothing else is repaired."""
+    stack, in_str, esc = [], False, False
+    for ch in text:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]" and stack:
+            stack.pop()
+    return text.rstrip() + "".join(reversed(stack))
 
 
 def norm_hex(c) -> str | None:
