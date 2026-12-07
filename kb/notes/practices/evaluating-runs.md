@@ -1,0 +1,63 @@
+---
+question: How do we tell whether a training run is undertrained or overbaked, and how should checkpoints be sampled and chosen?
+run: 2026-12-07-small-dataset-training-sources
+date: 2026-12-07
+retrieved: 2026-12-07
+intensity: standard
+shape: kb
+confidence: well-supported
+supersedes: []
+volatile: false
+audience: agents
+---
+# Evaluating runs
+
+**TL;DR:** sample every checkpoint at **CFG 1 and at the normal CFG (2-3)**, with fixed seeds,
+the same sampler settings, and a **step-0 baseline**. Choose the **earliest checkpoint where the
+normal CFG shows the style clearly and CFG 1 still draws the right subject**. CFG 1 shows prior
+damage long before CFG 3 does: in the operator's runs, CFG 3 looked "awesome" at checkpoints
+where CFG 1 had already turned the subject into swirls [observed].
+
+## Why CFG 1
+
+- At CFG 1 the model's own prediction runs without guidance pushing it toward the prompt. Damage
+  to the prior (texture noise, broken anatomy, lost subject) shows there first. CFG 2-3 can
+  "pull it back together" and hide the damage. [observed]
+- Healthy: CFG 1 coherent (maybe looser than base), and CFG 2-3 *improves* the image.
+  Past the window: CFG 2-3 *rescues* a collapsing CFG 1. [advice; the operator's working rule]
+- Stop rule: CFG 1 loses the subject class (a human is no longer a human) across several seeds,
+  not on one bad seed. [observed + advice]
+- Method-specific: when the adapter changes only the conditional branch (some LoRA trainers), CFG 1
+  shows the adapted conditional pass alone, and CFG > 1 amplifies the difference from the base
+  unconditional pass. The CFG 1 vs CFG 3 pattern may then differ from a full finetune. Confirm on
+  the first run. [inference]
+
+## Sample harness
+
+- **Fixed seeds**, 2-4 per prompt; no negative prompt while diagnosing; the same steps, sampler and
+  resolution. [advice; adopted]
+- **Step 0**: sample before training (musubi `sample_at_first = true`), and keep a fixed base-model set. [observed]
+- **Cadence**: checkpoint and sample every 250-500 steps. Coarser cadences (every 20-50 epochs)
+  missed the good window. [observed]
+- **Prompt types** [advice; adopted]:
+  - *anchor*: trigger phrase + minimal subject from the set's own territory;
+  - *transfer*: trigger phrase + content not in the set (an animal, a person, a landscape);
+  - *trigger ablations*: slug only / phrase only / neither, same subject.
+- **Group by prompt**: CFG 1, 2, 3 next to each other for each prompt. In musubi, `cfg_scale` can
+  be set per prompt subset. [observed]
+- **Use simple prompts** to show style transfer. Long prose prompts made progress hard to read. [observed]
+
+## Bookkeeping (where most errors came from)
+
+- A run labelled constant that was really cosine, and a run labelled AdamW that was really
+  Adafactor, plus evaluating the wrong checkpoints, made a good LR (2e-6) look like a dead zone
+  for several runs. [observed]
+- Put the true scheduler, LR, optimizer, text-encoder LR and step in every output name. Check
+  the config against the name before reading the samples.
+- Trainer-side sample prompts are read once at start (musubi). For new prompts mid-run, sample
+  from saved checkpoints with a separate inference tool. [observed + advice]
+
+## History
+
+- 2026-12-07: created from the operator's Qwen-Image runs and chatbot conversation
+  ([run](../../runs/2026-12-07-small-dataset-training-sources/01-synthesis.md), E2, E5).

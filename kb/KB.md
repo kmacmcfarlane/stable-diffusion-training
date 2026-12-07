@@ -80,3 +80,6 @@ This repository is public. Everything under `kb/` is checked in and must be safe
 
 - 2026-12-07 — established (operator charter round: purpose, audiences, access patterns, mixed
   scheme with per-area limits, public-repo privacy rules, RESEARCH.md).
+- 2026-12-07 — fit-check after ingesting run 2026-12-07-small-dataset-training-sources: FITS —
+  all 5 access patterns answer in 1 hop from INDEX (experiments also via README in 2); models
+  1/12, practices 7/12, experiments 2026 2/60, index rows ~14/60, 0 orphans, 0 broken links.

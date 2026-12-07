@@ -6,3 +6,5 @@ results with numbers, conclusion, and links to the practice and model notes it i
 
 | Date | Note | Model / method | Outcome |
 |---|---|---|---|
+| 2026-12-07 (runs earlier) | [2026/2026-12-07-qwen-image-full-finetune-series.md](2026/2026-12-07-qwen-image-full-finetune-series.md) | Qwen-Image / full finetune, 225-image style set, 18 runs | const 2e-6, ~9k steps, fixed phrase: style learned, CFG 1 intact; 3e-6+ damages prior |
+| 2026-12-07 (runs earlier) | [2026/2026-12-07-qwen-image-small-set-full-finetune-series.md](2026/2026-12-07-qwen-image-small-set-full-finetune-series.md) | Qwen-Image / full finetune, 7-image set | Descriptive phrase beat bare slug; stable window ~1.4k-2.8k steps |
