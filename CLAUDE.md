@@ -8,11 +8,12 @@ does not hold training data, model weights, caches or outputs.
 
 | What | Where |
 |---|---|
-| Training datasets | lucy: `~/ai/training/stable-diffusion/<dataset>/` (e.g. `psyart/qwen-image/train_data`, 903 images with tag captions). Never copy datasets into this repo. |
+| Training datasets | lucy: `~/ai/training/stable-diffusion/<dataset>/` (e.g. `psyart/qwen-image/train_data`, 225 images with tag captions). Never copy datasets into this repo. |
 | Prior-art configs | lucy: existing TOMLs under the same tree (e.g. `psyart/sdxl-kohya-dreambooth.toml`, kohya-flux sample prompts) |
 | Bulk storage (text/latent caches, checkpoints) | lucy's `ai-main` pool (~7 TB free) |
 | Inference | ComfyUI on lucy. Real sample grids come from the `kmacmcfarlane/checkpoint-sampler` repo (sample hypercube); trainer-side sampling is for quick checks only |
-| Research and experiment notes | `.claude-sandbox/research/<spike>/`: the sidecar repo, not this one |
+| Knowledge base (checked in) | `kb/`: what worked and failed in training runs, by model, practice and dated experiment. Start at `kb/INDEX.md`; charter and rules in `kb/KB.md` |
+| Working research and experiment notes | `.claude-sandbox/research/<spike>/`: the sidecar repo, not this one |
 | Work items | `.work-items/` (`wi` CLI, work-items skill) |
 
 ## Layout
@@ -51,6 +52,36 @@ Settled facts that are easy to get wrong:
   forward hooks (ComfyUI merges them, so results can differ).
 - Ideogram 4 weights carry a non-commercial license.
 
+## This repository is public
+
+Everything checked in here (code, prompts, configs, `kb/`, this file) is published. Before
+committing, check that it holds none of the following:
+
+- Training images, captions or descriptions of specific dataset images, third-party artwork,
+  or artist and dataset-source names. Refer to a dataset generically.
+- Secrets of any kind: API keys, tokens, webhook URLs, even in pasted logs or commands. Name
+  where a secret lives, never its value.
+- Personal details, private host names, IP addresses or internal service URLs. Commands and
+  configs use placeholders (`<dataset_dir>`, `<output_dir>`) or relative paths.
+- Private source material (chat transcripts, personal notes) pasted verbatim: summarise it into
+  findings with provenance, and keep the original in the untracked sidecar (`.claude-sandbox/`).
+
+Raw experiment data that touches the dataset (caption runs, comparison pages, preview images,
+ratings) stays in the sidecar. Hardware is named generically in published notes ("96 GB
+workstation GPU"). The operator-specific environment above (server name, paths under `~/ai/`)
+is the one exception, kept so agents here can find things.
+
+## Knowledge base
+
+Research: [RESEARCH.md](RESEARCH.md) — where this repo's research lands and its shape; read it before researching or citing research here.
+
+- When an experiment finishes, or a finding or best practice is settled, land it in `kb/`
+  (an experiment note, and the practice or model notes it changes) in the same piece of work.
+  Follow `kb/KB.md` for layout, limits and the privacy rules.
+- Keep this file current with the knowledge base: when `kb/` gains a settled fact that agents
+  need on every task here (a model gotcha, a rule of thumb), add a one-line pointer to the note
+  here rather than copying the note.
+
 ## Conventions
 
 - Run commands on lucy over SSH. Long-running jobs (training, caching, batch captioning)
@@ -63,4 +94,4 @@ Settled facts that are easy to get wrong:
   prompt`), matching the repo's history.
 - `.claude-sandbox/` is gitignored here and has its own sidecar git repo
   (`git -C .claude-sandbox ...`). Research notes are committed there.
-- No GitHub remote yet, and `gh` is not in the sandbox image. Don't push unless asked.
+- The GitHub remote is public (`origin`). `gh` is not in the sandbox image. Don't push unless asked.

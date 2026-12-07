@@ -1,0 +1,82 @@
+---
+kind: research-kb
+established: 2026-12-07
+scheme: mixed
+audiences: [operator, agents]
+thresholds:
+  models:      {notes_per_dir: 12}
+  practices:   {notes_per_dir: 12}
+  experiments: {notes_per_dir: 60, partition: by-year}
+  index_rows: 60
+  hops_to_answer: 2
+  orphan_notes: 0
+  stale_days: 180
+last_fit_check: 2026-12-07
+last_rebalance: none
+---
+# Image-model training knowledge base
+
+## Purpose
+
+What has worked and failed when training image models (LoRAs and finetunes): settings,
+captioning, trigger strategy, evaluation and hardware limits, from our own runs and outside
+sources, to choose the next experiment's settings.
+
+## Audiences
+
+The operator and future agent sessions. Notes are written for agents too: stable headings, a
+TL;DR at the top that reads correctly out of context, no pronouns without antecedents.
+
+## Access patterns
+
+- Q: What learning rate, steps and optimiser worked, or broke, for model X with method Y?
+  → INDEX → Models → `notes/models/<model>.md` (settings section, links to experiments)
+- Q: How should captions and trigger words or phrases be built for model X, and why?
+  → INDEX → Practices → `notes/practices/captioning.md` / `trigger-words-and-phrases.md`
+- Q: How do we tell a run is undertrained or overbaked (sampling, CFG 1, checkpoints)?
+  → INDEX → Practices → `notes/practices/evaluating-runs.md`
+- Q: What fits in GPU memory, and at what speed, per model, method and resolution?
+  → INDEX → Practices → `notes/practices/memory-and-speed.md` (general advice; measured
+  examples from a 96 GB card where we have real data) → model notes for per-model tables
+- Q: What did experiment Z find, and what did we decide afterwards?
+  → INDEX → Experiments → `notes/experiments/README.md` → `notes/experiments/<YYYY>/<note>.md`
+
+## Organising scheme
+
+`mixed`, three areas under `notes/`, each with a `README.md` that is its local index:
+
+- `models/` — **by-entity**: one note per model or trainer (facts, licence, settings that
+  worked or broke, memory/speed measurements, pitfalls). Limit 12 notes before splitting.
+- `practices/` — **topic-tree** (flat while small): one note per practice topic (captioning,
+  trigger words and phrases, learning rate and schedules, evaluation, memory and speed).
+  Limit 12 notes before splitting into sub-areas.
+- `experiments/` — **timeline**: one dated note per run or run series,
+  `experiments/<YYYY>/<YYYY-MM-DD>-<slug>.md`, listed in `experiments/README.md`; up to 60
+  notes per year directory. `INDEX.md` lists only the experiments README and the latest few,
+  so a long experiment log never crowds the index.
+
+The information splits three ways: facts about a thing (model), advice that generalises
+(practice), and evidence with a date (experiment). Practice and model notes cite the experiment
+notes that changed them; an experiment note links back to the practices it informed.
+
+## Privacy and check-in rules
+
+This repository is public. Everything under `kb/` is checked in and must be safe to publish:
+
+- No training images, no descriptions or captions of specific dataset images, no third-party
+  artwork, no artist or dataset-source names. Refer to a dataset generically ("a 225-image
+  painted-art style dataset").
+- No secrets of any kind: name where a secret lives, never its value. Strip API keys, tokens
+  and webhook URLs from pasted logs and commands.
+- No personal details, private host names, IP addresses, home-directory paths or internal
+  service URLs. Write commands with placeholders (`<dataset_dir>`, `<output_dir>`).
+- Private source material (chat transcripts, personal notes) is summarised into findings with
+  provenance ("operator's training log, 2026"), never pasted verbatim; the originals stay in the
+  untracked sidecar (`.claude-sandbox/`).
+- Measurements are fine to publish with their hardware named generically ("96 GB workstation
+  GPU, RTX PRO 6000 class").
+
+## Rebalance log
+
+- 2026-12-07 — established (operator charter round: purpose, audiences, access patterns, mixed
+  scheme with per-area limits, public-repo privacy rules, RESEARCH.md).
