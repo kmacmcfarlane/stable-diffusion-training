@@ -86,6 +86,10 @@ Research: [RESEARCH.md](RESEARCH.md) — where this repo's research lands and it
 
 - Run commands on lucy over SSH. Long-running jobs (training, caching, batch captioning)
   go in `tmux` or `systemd-run --user` on lucy, not tied to an SSH session.
+- Every training run logs to the operator's self-hosted W&B server (standard practice): pass
+  `--log_with wandb --log_tracker_name <project> --wandb_run_name <run name>` to musubi, with
+  `WANDB_BASE_URL` pointing at the server. Credentials come from the training host's W&B login
+  (netrc); never put a key in a command, a config or this repo.
 - Record measurements (peak VRAM, step time, token counts, verifier pass rates) in the
   spike's notes under `.claude-sandbox/research/`, with the command that produced them.
 - Never commit API keys (Anthropic, xAI/Grok): they go in `.claude-sandbox/env` or on
