@@ -14,7 +14,7 @@ audience: agents
 
 **TL;DR:** the first Ideogram 4 LoRA run in this KB: rank 32, AdamW8bit, constant 1e-4,
 4,000 steps at 1024, on the 225-image painted visionary-art set with v3.2 JSON captions and the
-operator's Qwen-Image trigger phrase split across the style fields. **Results: pending.**
+operator's Qwen-Image trigger phrase split across the style fields. **Result: clean but weak style; trigger slug carries nothing; next run raises LR to 2e-4.**
 
 ## Goal
 
@@ -53,7 +53,32 @@ resolution, rank, captioner cost).
 
 ## Results
 
-Pending.
+Grids at base and every 500 steps (14 prompts x 2 seeds x normal CFG / CFG1), reviewed by eye; average
+loss flat at ~0.78 throughout (uninformative for this model).
+
+| Step | Style, normal CFG (0-3) | Adherence | CFG1 style / adherence | Refusal cards |
+|---|---|---|---|---|
+| base | 1 (ornament pasted on top) | 3 | 1 / 1 | 10 (short prompts, seed 1) |
+| 500 | 2 (heavy lace overlay) | 2 | 2 / 1 | 0 |
+| 1000 | 2 | 1.5 | 2 / 1 | 0 |
+| 1500-2500 | 1.5-2 | 2.5 | 2 / 1 | 0 |
+| 3000-3500 | 1.5-2 | 2.5 | 2 / 1.5 | 0 |
+| 4000 | 2 (most worked-in) | 3 | 2 / 1.5 | 0 |
+
+- Style moves from ornament laid over the image to texture worked into the subject by ~1500 steps, then
+  stops growing: undertrained at 1e-4 for this recipe. Nothing fried or oversaturated at normal CFG; CFG1
+  layouts fixed from step 500 and not worsening.
+- Ablations: the bare slug with neutral style fields looks the same as no trigger at all (the slug
+  carries no style); phrase without slug looks almost the same as phrase with slug (all style comes from
+  the phrase); no trigger and no phrase shows only a mild painterly drift by 3500-4000 (no motif leak).
+- Anchor (dataset-like) prompts are clearly closer to the dataset look than base from ~1500 steps.
+- Text ('LUMEN') renders correctly at normal CFG after step 1000; garbled at CFG1.
+- The LoRA removed every refusal card the base model drew for short prompts.
+- Best checkpoint: step 4000 (step 3000 the alternative).
+
+Next (decision branch "style weak"): same recipe at LR 2e-4. Trigger-word binding needs a separate run in
+which the slug is the only style signal, since no LR makes the slug matter while every caption also
+carries the phrase. Evaluation prompts lengthened to ~260-300 tokens and a third seed added.
 
 ## Informed
 
@@ -63,4 +88,4 @@ To be filled with the results: [ideogram-4](../../models/ideogram-4.md),
 
 ## History
 
-- 2026-12-07: created with the setup; results pending.
+- 2026-12-07: created with the setup; results added after the grid review.
