@@ -86,6 +86,11 @@ Research: [RESEARCH.md](RESEARCH.md) — where this repo's research lands and it
 
 - Run commands on lucy over SSH. Long-running jobs (training, caching, batch captioning)
   go in `tmux` or `systemd-run --user` on lucy, not tied to an SSH session.
+- Every training run is watched (standard practice). Right after launch, check it eagerly
+  until it is confirmed running steps (caching, config, credential and OOM errors show up
+  before step 1), then keep a watcher on it until it finishes or fails, so a failure is acted
+  on at once: `scripts/watch_run.sh startup|done <host> <run dir> <unit>` as a background
+  command.
 - Every training run logs to the operator's self-hosted W&B server (standard practice): pass
   `--log_with wandb --log_tracker_name <project> --wandb_run_name <run name>` to musubi, with
   `WANDB_BASE_URL` pointing at the server. Credentials come from the training host's W&B login
