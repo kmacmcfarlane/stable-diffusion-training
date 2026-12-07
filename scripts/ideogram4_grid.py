@@ -42,6 +42,9 @@ def main():
     ap.add_argument("--tag", default=None, help="sub-directory name (default: base or the LoRA file stem)")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2])
     ap.add_argument("--presets", nargs="+", default=["V4_DEFAULT_20", "CFG1_20"])
+    ap.add_argument("--per-prompt-seeds", action="store_true",
+                    help="derive each prompt's seeds from its name (seed + crc32(name) %% 100000), so one noise "
+                         "pattern is not shared by every prompt of the same size")
     ap.add_argument("--attn_mode", default="torch")
     ap.add_argument("--dry-run", action="store_true", help="validate prompts and list the work, no GPU")
     a = ap.parse_args()
@@ -64,6 +67,11 @@ def main():
         t = json.dumps(p["caption"], separators=(",", ":"), ensure_ascii=False)
         ideogram4_utils.validate_prompt(t, warn_only=False)
         texts[p["name"]] = t
+    import zlib
+
+    def seed_for(name, s):
+        return s + zlib.crc32(name.encode()) % 100000 if a.per_prompt_seeds else s
+
     tag = a.tag or (Path(a.lora).stem if a.lora else "base")
     out = Path(a.out) / tag
     jobs = [(p, s, pr) for p in prompts for s in a.seeds for pr in a.presets
@@ -100,10 +108,10 @@ def main():
         imgs = ideogram4_utils.generate_images(
             conditional_transformer=cond, unconditional_transformer=uncond, autoencoder=vae,
             text_features=[feats[p["name"]]], unconditional_text_features=None,
-            height=h, width=w, sampler_preset=preset, device=device, seed=seed, initial_sigma=1.004)
+            height=h, width=w, sampler_preset=preset, device=device, seed=seed_for(p["name"], seed), initial_sigma=1.004)
         f = out / f"{p['name']}__s{seed}__{preset}.png"
         imgs[0].save(f)
-        log.append({"file": f.name, "prompt": p["name"], "seed": seed, "preset": preset, "secs": round(time.time() - t0, 1)})
+        log.append({"file": f.name, "prompt": p["name"], "seed": seed, "noise_seed": seed_for(p["name"], seed), "preset": preset, "secs": round(time.time() - t0, 1)})
         print(f"{f.name} {log[-1]['secs']}s", flush=True)
     meta = {"tag": tag, "lora": a.lora, "lora_multiplier": a.lora_multiplier, "images": log}
     gj = out / "grid.json"
