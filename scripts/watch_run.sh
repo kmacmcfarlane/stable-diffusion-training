@@ -14,7 +14,7 @@ if [ "$MODE" = startup ]; then
     s=$(st)
     if [ "$s" != running ] && [ -n "$s" ]; then echo "state=$s (before training was confirmed)"; summary; exit 1; fi
     if ssh "$HOST" "grep -qE 'Traceback|TRAIN EXIT|abort' $R/run.log" 2>/dev/null; then echo "error in log"; summary; exit 1; fi
-    if ssh "$HOST" "tail -c 2000 $R/run.log | tr '\r' '\n' | grep -qE ' (2[0-9]|[3-9][0-9]|[0-9]{3,})/[0-9]+ \['" 2>/dev/null; then echo "training running"; summary; exit 0; fi
+    if ssh "$HOST" "tail -c 2000 $R/run.log | tr '\r' '\n' | grep -qE '^steps: .* (2[0-9]|[3-9][0-9]|[0-9]{3,})/[0-9]+ \['" 2>/dev/null; then echo "training running"; summary; exit 0; fi
     sleep 20
   done
   echo "timeout: training not confirmed"; summary; exit 2
