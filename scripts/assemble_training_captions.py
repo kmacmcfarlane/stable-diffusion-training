@@ -50,7 +50,8 @@ def assemble(cap: dict, recipe: str, trigger: str, aesthetics: str, art_style: s
     elif recipe != "full":
         raise ValueError(recipe)
     if recipe == "terse":
-        c["high_level_description"] = first_sentence(c["high_level_description"])
+        fs = first_sentence(hld)
+        c["high_level_description"] = f"{trigger}. {fs}" if trigger else fs
         cd = c["compositional_deconstruction"]
         cd["background"] = first_sentence(cd["background"])
         sd["lighting"] = re.split(r"[;,]", sd["lighting"], maxsplit=1)[0].strip()
