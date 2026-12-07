@@ -30,7 +30,8 @@ where CFG 1 had already turned the subject into swirls [observed].
 - Method-specific: when the adapter changes only the conditional branch (some LoRA trainers), CFG 1
   shows the adapted conditional pass alone, and CFG > 1 amplifies the difference from the base
   unconditional pass. The CFG 1 vs CFG 3 pattern may then differ from a full finetune. Confirm on
-  the first run. [inference]
+  the first run. [inference] musubi-tuner's Ideogram 4 LoRA is such a case; its generator needs a
+  guidance-1 preset for CFG 1 ([ideogram-4](../models/ideogram-4.md)). [observed]
 
 ## Sample harness
 
@@ -61,3 +62,4 @@ where CFG 1 had already turned the subject into swirls [observed].
 
 - 2026-12-07: created from the operator's Qwen-Image runs and chatbot conversation
   ([run](../../runs/2026-12-07-small-dataset-training-sources/01-synthesis.md), E2, E5).
+- 2026-12-07: linked the Ideogram 4 conditional-only LoRA case.

@@ -5,4 +5,5 @@ pitfalls. Limit: 12 notes, then split by family.
 
 | Note | What |
 |---|---|
+| [ideogram-4.md](ideogram-4.md) | Ideogram 4 with musubi-tuner LoRA: facts and licence, JSON caption schema and verifier rules, hooks and CFG presets, memory and speed on a 96 GB card, pitfalls (safety-filter placeholder, wandb under systemd) |
 | [qwen-image.md](qwen-image.md) | Qwen-Image with musubi-tuner: full-finetune LR band (2e-6 worked, 3e-6 damaged), sample/dataset TOML keys, memory and speed on 24 GB and 96 GB cards, pitfalls |

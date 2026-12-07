@@ -35,6 +35,8 @@ TL;DR at the top that reads correctly out of context, no pronouns without antece
   → INDEX → Practices → `notes/practices/captioning.md` / `trigger-words-and-phrases.md`
 - Q: How do we tell a run is undertrained or overbaked (sampling, CFG 1, checkpoints)?
   → INDEX → Practices → `notes/practices/evaluating-runs.md`
+- Q: How should a VLM write structured (JSON) captions, and which captioner is best?
+  → INDEX → Practices → `captioning.md` / `comparing-captioners.md` / `measuring-prompt-leakage.md`
 - Q: What fits in GPU memory, and at what speed, per model, method and resolution?
   → INDEX → Practices → `notes/practices/memory-and-speed.md` (general advice; measured
   examples from a 96 GB card where we have real data) → model notes for per-model tables
@@ -83,3 +85,8 @@ This repository is public. Everything under `kb/` is checked in and must be safe
 - 2026-12-07 — fit-check after ingesting run 2026-12-07-small-dataset-training-sources: FITS —
   all 5 access patterns answer in 1 hop from INDEX (experiments also via README in 2); models
   1/12, practices 7/12, experiments 2026 2/60, index rows ~14/60, 0 orphans, 0 broken links.
+- 2026-12-07 — fit-check after ingesting this repo's Ideogram 4 spike (model note, 2 new practice
+  notes, 4 practice edits, 2 experiment notes): FITS — all 6 access patterns answer in 1 hop from
+  INDEX (experiments also via README in 2); models 2/12, practices 9/12, experiments 2026 4/60,
+  index rows ~20/60, 0 orphans. No rebalance needed; practices nears its limit (split into
+  captioning / training / evaluation sub-areas past 12).

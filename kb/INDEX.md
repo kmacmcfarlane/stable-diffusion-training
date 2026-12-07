@@ -6,13 +6,15 @@ Start here. Charter and rules: [KB.md](KB.md).
 See [notes/models/README.md](notes/models/README.md).
 
 - [Qwen-Image](notes/models/qwen-image.md): musubi-tuner full finetune, LR band, keys, memory
+- [Ideogram 4](notes/models/ideogram-4.md): JSON caption schema and verifier, musubi LoRA gotchas, memory/speed, pitfalls
 
 ## Practices
 See [notes/practices/README.md](notes/practices/README.md).
 
 - [Learning rate and schedules](notes/practices/learning-rate-and-schedules.md)
 - [Trigger words and phrases](notes/practices/trigger-words-and-phrases.md)
-- [Captioning](notes/practices/captioning.md) · [Caption dropout](notes/practices/caption-dropout.md)
+- [Captioning](notes/practices/captioning.md) (tags and structured JSON) · [Caption dropout](notes/practices/caption-dropout.md)
+- [Comparing captioners](notes/practices/comparing-captioners.md) · [Measuring prompt leakage](notes/practices/measuring-prompt-leakage.md)
 - [Evaluating runs](notes/practices/evaluating-runs.md) (CFG 1, checkpoints, seeds)
 - [Memory and speed](notes/practices/memory-and-speed.md)
 - [Dataset size and regularization](notes/practices/dataset-size-and-regularization.md)
@@ -20,6 +22,8 @@ See [notes/practices/README.md](notes/practices/README.md).
 ## Experiments
 See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newest first). Latest:
 
+- [2026-12-07 Ideogram 4 LoRA r01](notes/experiments/2026/2026-12-07-ideogram4-lora-r01.md) (results pending)
+- [2026-12-07 Ideogram 4 caption prompt series, v1 → v3.2](notes/experiments/2026/2026-12-07-ideogram4-caption-prompt-series.md)
 - [2026-12-07 Qwen-Image full-finetune series, 225-image set](notes/experiments/2026/2026-12-07-qwen-image-full-finetune-series.md)
 - [2026-12-07 Qwen-Image full-finetune series, 7-image set](notes/experiments/2026/2026-12-07-qwen-image-small-set-full-finetune-series.md)
 

@@ -46,12 +46,34 @@ encoder frozen it cannot learn a meaning of its own [advice].
 
 ## Structured captions (e.g. JSON schemas)
 
-No run on record yet. The same logic suggests putting the fixed phrase in the schema's style
-fields (where a fixed string is meant to describe the look) and the slug at the start of the main
-description. Per-image style words in the same fields may compete with the phrase.
+- **Never a bare prefix before the JSON.** `psai4rt {...}` is no longer valid JSON and, in some
+  trainers, is not minified. Put the slug inside a field. (ai-toolkit prepends its `trigger_word`
+  unless the caption contains a `[trigger]` placeholder.) [observed: code reading]
+- **Community placement varies** (Ideogram 4): slug at the start of `high_level_description`,
+  slug or a fixed style string in `art_style`, the style fields themselves as the trigger, or no
+  trigger at all. No one has published a comparison. [community]
+- **This KB's first placement (Ideogram 4 run r01):** the operator's proven Qwen-Image phrase,
+  split across the style fields and identical in every caption:
+  - `high_level_description`: `psai4rt. <per-image content>`
+  - `art_style`: `psychedelic visionary art, fractal geometry, ornate maximal detail`
+  - `aesthetics`: `surreal atmosphere`
+  - `lighting`, `medium`, `color_palette`, `background` stay per image.
+
+  Why: it is the only phrase with evidence (slug alone failed, phrase worked, on Qwen-Image);
+  the style fields are where a fixed string is meant to say "this look". Results:
+  [r01](../experiments/2026/2026-12-07-ideogram4-lora-r01.md) (pending).
+- **Watch for competing words.** Style words the captioner repeats across most captions act
+  like a second, uncontrolled trigger; a word that overlaps the phrase (e.g. "ornate") blurs
+  which text carries the style. Gate on it: [measuring-prompt-leakage](measuring-prompt-leakage.md).
+- **Later arms (untested):** fixed phrase plus per-image technique text in `art_style` (does
+  per-image style text help or compete?), and the slug-only curriculum above.
+- The medium choice matters: a `photograph` medium drops `art_style` from the Ideogram schema,
+  and the phrase with it. See [captioning](captioning.md).
 
 ## History
 
 - 2026-12-07: created from the 7-image and 225-image Qwen-Image runs
   ([run](../../runs/2026-12-07-small-dataset-training-sources/01-synthesis.md);
   [small-set series](../experiments/2026/2026-12-07-qwen-image-small-set-full-finetune-series.md)).
+- 2026-12-07: structured-caption section rewritten with the Ideogram 4 r01 placement and
+  community practice (this repo's Ideogram 4 spike).
