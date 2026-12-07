@@ -15,15 +15,25 @@ Recipes:
           the fixed strings given (the same in every caption); lighting, medium, palette,
           background kept per image
   phrase+ as phrase, but art_style = "<fixed art style>; <per-image art_style>" (arm A)
+  terse   as phrase, and the per-image prose shortened: high_level_description and background
+          to their first sentence, lighting to its first clause (detailed per-image captions let
+          the model reproduce each image from its description, so a fixed style phrase stops
+          mattering as training goes on)
 """
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import os
 from pathlib import Path
 
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def first_sentence(t: str) -> str:
+    m = re.match(r"(.+?[.!?])(\s|$)", t.strip())
+    return m.group(1) if m else t.strip()
 
 
 def assemble(cap: dict, recipe: str, trigger: str, aesthetics: str, art_style: str) -> dict:
@@ -34,11 +44,16 @@ def assemble(cap: dict, recipe: str, trigger: str, aesthetics: str, art_style: s
     sd = c["style_description"]
     if "art_style" not in sd:
         raise ValueError("caption has no art_style (photograph medium?)")
-    if recipe in ("phrase", "phrase+"):
+    if recipe in ("phrase", "phrase+", "terse"):
         sd["aesthetics"] = aesthetics
         sd["art_style"] = art_style if recipe == "phrase" else f"{art_style}; {sd['art_style']}"
     elif recipe != "full":
         raise ValueError(recipe)
+    if recipe == "terse":
+        c["high_level_description"] = first_sentence(c["high_level_description"])
+        cd = c["compositional_deconstruction"]
+        cd["background"] = first_sentence(cd["background"])
+        sd["lighting"] = re.split(r"[;,]", sd["lighting"], maxsplit=1)[0].strip()
     return c
 
 
@@ -47,7 +62,7 @@ def main():
     ap.add_argument("--captions", required=True)
     ap.add_argument("--images", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--recipe", choices=["full", "phrase", "phrase+"], required=True)
+    ap.add_argument("--recipe", choices=["full", "phrase", "phrase+", "terse"], required=True)
     ap.add_argument("--trigger", default="")
     ap.add_argument("--aesthetics", default="")
     ap.add_argument("--art-style", default="")
