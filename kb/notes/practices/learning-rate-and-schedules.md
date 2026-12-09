@@ -54,7 +54,22 @@ LoRA LRs are normally around 1e-4 (rank 16-32, AdamW8bit). Carry over the method
 numbers: constant LR, dense checkpoints, a step-0 baseline, and a sweep in 1.5-2x steps around
 the first guess.
 
+**Ideogram 4 outside record (2026-12-08)** [E3 configs / E4 READMEs; no outcomes published]:
+
+- Published style settings sit at 1.5e-5 to 2e-4, mostly 1e-4, with alpha = rank and no cosine
+  decay.
+- Nothing public goes above 2e-4.
+- *Exposure index* (LR x passes per image, a G-level heuristic):
+  - published recipes: ≈ 1.0e-3 (film-look, 1.5e-5 x 69 passes) and ≈ 3.8e-3 (1e-4 x 38);
+  - our runs: r01 at step 4000 ≈ 1.8e-3, r07 at step 3000 ≈ 5.3e-3.
+
+  By this index our weak runs were not under-dosed, so a further LR or step increase is the
+  least supported next lever. Details are in the
+  [run](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md#cross-lane-work).
+
 ## History
 
 - 2026-12-07: created from the operator's Qwen-Image runs and chatbot conversation
   ([run](../../runs/2026-12-07-small-dataset-training-sources/01-synthesis.md)).
+- 2026-12-08: Ideogram 4 outside LR record and exposure index
+  ([run](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md)).

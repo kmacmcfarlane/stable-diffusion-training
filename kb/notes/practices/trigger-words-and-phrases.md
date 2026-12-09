@@ -52,6 +52,13 @@ encoder frozen it cannot learn a meaning of its own [advice].
 - **Community placement varies** (Ideogram 4): slug at the start of `high_level_description`,
   slug or a fixed style string in `art_style`, the style fields themselves as the trigger, or no
   trigger at all. No one has published a comparison. [community]
+  - Published Ideogram 4 LoRAs that state a trigger put it in `art_style` or the aesthetics slot
+    [E4].
+  - Two ai-toolkit guides disagree on where the trigger goes [E5, neither with evidence]. One
+    injects it through the trainer config and keeps captions free of it, with identical style
+    vocabulary in every file. The other puts it in every caption.
+  - No outside source compares terse and full captions
+    ([run 2026-12-08](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md)).
 - **This KB's first placement (Ideogram 4 run r01):** the operator's proven Qwen-Image phrase,
   split across the style fields and identical in every caption:
   - `high_level_description`: `psai4rt. <per-image content>`
@@ -77,3 +84,5 @@ encoder frozen it cannot learn a meaning of its own [advice].
   [small-set series](../experiments/2026/2026-12-07-qwen-image-small-set-full-finetune-series.md)).
 - 2026-12-07: structured-caption section rewritten with the Ideogram 4 r01 placement and
   community practice (this repo's Ideogram 4 spike).
+- 2026-12-08: outside trigger placement and the guides' conflict
+  ([run](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md)).

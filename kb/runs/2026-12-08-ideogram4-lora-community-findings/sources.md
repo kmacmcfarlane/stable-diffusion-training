@@ -1,0 +1,169 @@
+---
+question: What have people found when training LoRAs or finetunes on Ideogram 4 (settings, captioning, trigger binding, inference-pipeline divergences, trainer defaults), compared with our own runs?
+run: 2026-12-08-ideogram4-lora-community-findings
+date: 2026-12-08
+retrieved: 2026-12-08
+intensity: standard
+shape: kb
+confidence: well-supported
+supersedes: []
+volatile: true
+audience: agents
+---
+# Sources — 2026-12-08-ideogram4-lora-community-findings
+
+One line per source line in the lanes' Sources sections: URL or path · tier · retrieved · what it was used for · lane.
+No source was found untrustworthy (security check clean). Reddit domains could not be fetched.
+
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/docs/ideogram4.md · primary · 2026-12-08 · musubi Ideogram 4 doc · w1
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/src/musubi_tuner/ideogram4_train_network.py · primary · 2026-12-08 · training script behaviour · w1
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/src/musubi_tuner/training/timesteps.py · primary · 2026-12-08 · ideogram4_shift · w1
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/src/musubi_tuner/training/parser_common.py · primary · 2026-12-08 · generic defaults · w1
+- https://api.github.com/repos/kohya-ss/musubi-tuner/commits?path=docs/ideogram4.md · primary · 2026-12-08 · doc commits · w1
+- https://api.github.com/repos/kohya-ss/musubi-tuner/commits/main · primary · 2026-12-08 · head SHA · w1
+- https://api.github.com/repos/kohya-ss/musubi-tuner/issues/978 and /comments · primary/community · 2026-12-08 · outcome report · w1
+- https://api.github.com/repos/kohya-ss/musubi-tuner/issues/958/comments · community · 2026-12-08 · w1
+- https://api.github.com/repos/kohya-ss/musubi-tuner/issues/997 · primary · 2026-12-08 · full finetune PR · w1
+- https://api.github.com/repos/kohya-ss/musubi-tuner/issues/970 · primary · 2026-12-08 · first PR (closed) · w1
+- https://github.com/kohya-ss/musubi-tuner/discussions?discussions_q=ideogram · community · 2026-12-08 · empty · w1
+- https://api.github.com/search/issues?q=ideogram+repo:{musubi, ai-toolkit, SimpleTuner, diffusers, OneTrainer, sd-scripts} · primary · 2026-12-08 · issue/PR inventory · w1
+- https://raw.githubusercontent.com/ostris/ai-toolkit/main/extensions_built_in/diffusion_models/ideogram4/ideogram4.py · primary · 2026-12-08 · w1
+- https://api.github.com/repos/ostris/ai-toolkit/commits?path=extensions_built_in/diffusion_models/ideogram4/ideogram4.py · primary · 2026-12-08 · w1
+- https://raw.githubusercontent.com/ostris/ai-toolkit/main/ui/src/app/jobs/new/options.tsx · primary · 2026-12-08 · no Ideogram entry · w1
+- https://api.github.com/repos/ostris/ai-toolkit/issues/1030 and /issues/950/comments · community · 2026-12-08 · w1
+- https://raw.githubusercontent.com/bghira/SimpleTuner/main/documentation/quickstart/IDEOGRAM4.md · primary · 2026-12-08 · w1
+- https://raw.githubusercontent.com/bghira/SimpleTuner/main/simpletuner/helpers/models/ideogram/model.py · primary · 2026-12-08 · w1
+- https://api.github.com/repos/bghira/SimpleTuner/issues/3076, /3471, /2735 · primary · 2026-12-08 · w1
+- https://raw.githubusercontent.com/huggingface/diffusers/main/examples/dreambooth/README_ideogram4.md · primary · 2026-12-08 · w1
+- https://raw.githubusercontent.com/huggingface/diffusers/main/examples/dreambooth/train_dreambooth_lora_ideogram4.py · primary · 2026-12-08 · w1
+- https://api.github.com/repos/huggingface/diffusers/pulls/13861 · primary · 2026-12-08 · w1
+- https://api.github.com/repos/Nerogar/OneTrainer/pulls/1522, /issues/1799, /issues/1600 · primary · 2026-12-08 · w1
+- https://raw.githubusercontent.com/Nerogar/OneTrainer/master/training_presets/Ideogram%204/%23ideogram%20LoRA%2024GB.json · primary · 2026-12-08 · w1
+- https://replicate.com/simpletuner/ideogram-4/api · secondary · 2026-12-08 · hosted defaults · w1
+- https://fal.ai/models/ideogram/v4/trainer/llms.txt · secondary · 2026-12-08 · no trainer parameters present · w1
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits?path=comfy_extras/nodes_ideogram4.py · primary · 2026-12-08 · file history (24f9a020ce, ca1622ca24) · w2
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits/24f9a020ce · primary · 2026-12-08 · files in the Ideogram 4 support commit · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy_extras/nodes_ideogram4.py · primary · 2026-12-08 · scheduler node · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/24f9a020ce0c0f6966fcb79e5580afbee5706904/comfy_extras/nodes_ideogram4.py · primary · 2026-12-08 · verbatim L1-35 · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/text_encoders/ideogram4.py · primary · 2026-12-08 · TE taps, both variants · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/24f9a020ce0c0f6966fcb79e5580afbee5706904/comfy/text_encoders/ideogram4.py · primary · 2026-12-08 · initial TE · w2
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits?path=comfy/text_encoders/ideogram4.py · primary · 2026-12-08 · TE history · w2
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits/fc964047e7f6e837eca776e7c34706c04690ecfd · primary · 2026-12-08 · adds VL variant · w2
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits/8ed7f458d055b565d063343bf94dab99f10f649a · primary · 2026-12-08 · custom templates · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/text_encoders/llama.py · primary · 2026-12-08 · final_norm, intermediate taps, Qwen3VL configs · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/text_encoders/qwen3vl.py · primary · 2026-12-08 · VL clip model · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/sd.py · primary · 2026-12-08 · load_clip selection, VAE BN flag · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/supported_models.py · primary · 2026-12-08 · Ideogram4 model config, Flux2 latent format · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/latent_formats.py · primary · 2026-12-08 · Flux2 identity · w2
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits?path=comfy/latent_formats.py · primary · 2026-12-08 · history · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/ldm/models/autoencoder.py · primary · 2026-12-08 · BN decode · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/ldm/ideogram4/model.py · primary · 2026-12-08 · timestep flip, uncond branch · w2
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits?path=comfy/ldm/ideogram4/model.py · primary · 2026-12-08 · model history · w2
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits?path=comfy_extras/nodes_custom_sampler.py · primary · 2026-12-08 · DualModelGuider history · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/model_base.py · primary · 2026-12-08 · Ideogram4 wrapper class · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy/model_patcher.py · primary · 2026-12-08 · LoRA merge vs LowVramPatch · w2
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/nodes.py · primary · 2026-12-08 · LoRA loaders · w2
+- https://api.github.com/search/issues?q=ideogram+repo:Comfy-Org/ComfyUI · primary · 2026-12-08 · issue/PR scan · w2
+- https://api.github.com/search/issues?q=lora+bypass+repo:Comfy-Org/ComfyUI+fp8 · primary · 2026-12-08 · FP8 LoRA issues · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/src/ideogram4/scheduler.py · primary · 2026-12-08 · schedule (verbatim) · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/src/ideogram4/pipeline_ideogram4.py · primary · 2026-12-08 · TE, loop, CFG, decode · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/src/ideogram4/latent_norm.py · primary · 2026-12-08 · shift/scale · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/src/ideogram4/constants.py · primary · 2026-12-08 · tap layers · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/src/ideogram4/sampler_configs.py · primary · 2026-12-08 · presets · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/src/ideogram4/autoencoder.py · primary · 2026-12-08 · BN unused in decoder · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/src/ideogram4/safety.py · primary · 2026-12-08 · Hive moderation · w2
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/main/docs/pipeline.md and docs/safety.md · primary · 2026-12-08 · pipeline and safety docs · w2
+- https://api.github.com/repos/ideogram-oss/ideogram4/issues (list, #14, #14/comments, #21, #24) · primary for existence, community for content · 2026-12-08 · w2
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/src/musubi_tuner/ideogram4_generate_image.py · primary · 2026-12-08 · initial_sigma, LoRA comments · w2
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/src/musubi_tuner/ideogram4/ideogram4_utils.py and sampling_policy.py · primary · 2026-12-08 · sampler internals · w2
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/docs/ideogram4.md · primary · 2026-12-08 · LoRA, sampling docs · w2
+- https://api.github.com/search/issues?q=ideogram+repo:kohya-ss/musubi-tuner · primary for titles · 2026-12-08 · w2
+- https://api.github.com/search/repositories?q=ideogram4+comfyui · secondary · 2026-12-08 · custom-node inventory · w2
+- https://github.com/Dragon7108/ComfyUI-BlockGuard · community · 2026-12-08 · safety card detector · w2
+- https://github.com/Alexdnk/comfyui-ideogram4-scheduler-fixed · community · 2026-12-08 · schedule claim · w2
+- https://github.com/kat3ri/ComfyUI-ideogram4-regional-lora · community · 2026-12-08 · bake vs hook measurement · w2
+- https://github.com/ideogram-oss/ComfyUI-Ideogram4 · primary (official org) · 2026-12-08 · README · w2
+- https://github.com/MrJackSpade/Ideogram4-Debanner · community · 2026-12-08 · README · w2
+- https://github.com/DanrisiUA/ComfyUI-Ideogram4-Enhanced · community · 2026-12-08 · blurb only · w2
+- https://huggingface.co/api/models?search=ideogram4&limit=100 · primary · 2026-12-08 · repo discovery · w3
+- https://huggingface.co/api/models?search=ideogram-4&limit=100 · primary · 2026-12-08 · repo discovery · w3
+- https://huggingface.co/api/models?search=ideogram_4&limit=100 · primary · 2026-12-08 · repo discovery · w3
+- https://huggingface.co/api/models?search=ideogram&filter=lora&limit=100 · primary · 2026-12-08 · LoRA list and dates · w3
+- https://huggingface.co/linoyts/ideogram4-yarn-art-fp8 (README, tree) · primary · 2026-12-08 · row 5 · w3
+- https://huggingface.co/api/datasets/Norod78/Yarn-art-style · primary · 2026-12-08 · 18 rows · w3
+- https://raw.githubusercontent.com/huggingface/diffusers/main/examples/dreambooth/README_ideogram4.md · primary · 2026-12-08 · reference command · w3
+- https://huggingface.co/multimodalart/tarot-ideogram-4 · primary · 2026-12-08 · row 3 · w3
+- the HF API tree of the tarot dataset linked from the model card · primary · 2026-12-08 · dataset tree · w3
+- https://huggingface.co/jmanhype/Ideogram-4.0-LoRAs · primary · 2026-12-08 · rows 1, 2 · w3
+- https://huggingface.co/jmanhype/block-mission-2004-LoRA-v1-Ideogram-v4 · primary · 2026-12-08 · row 1 · w3
+- https://huggingface.co/jmanhype/Ektachrome-LoRA-v1-Ideogram-v4 · primary · 2026-12-08 · row 2 · w3
+- https://huggingface.co/DeverStyle/Ideogram-4.0-Loras · primary · 2026-12-08 · row 7 · w3
+- https://huggingface.co/Googolplex130/ideogram-cartoon-lora · primary · 2026-12-08 · row 8 · w3
+- https://github.com/ChaseC-130/Ideogram-Cartoon-Lora · primary · 2026-12-08 · row 8 · w3
+- https://github.com/3xela/ideogram-lora · primary · 2026-12-08 · row 4 · w3
+- https://huggingface.co/BitPoet/Ideogram4-Inpaint-LoRA · primary · 2026-12-08 · row 9 · w3
+- https://huggingface.co/kayte0342/ideogram4_panorama_lora · primary · 2026-12-08 · row 10 · w3
+- https://huggingface.co/tsolful/zjourney-Ideogram4-Krea2-Fantasy-Realism-Refiner · primary · 2026-12-08 · row 6 · w3
+- https://huggingface.co/ostris/ideogram_4_unconditional_lora · primary · 2026-12-08 · row 11 · w3
+- https://huggingface.co/ostris/ideogram_4_turbotime_lora (README, discussions 3 and 4) · primary/community · 2026-12-08 · row 12, failure reports · w3
+- https://huggingface.co/Alex995647/loras-ideogram-4 (README, CATALOG.md, REFERENCE.txt, delicate-whimsy and outlined-vibrant-illustration metadata) · secondary · 2026-12-08 · mirror contents, third-party notes · w3
+- https://civitai.com/api/v1/models?query=ideogram%204&types=LORA&limit=50&sort=Most%20Downloaded · primary · 2026-12-08 · listings · w3
+- https://estylon.substack.com/p/training-an-ideogram-4-style-lora · secondary · 2026-12-08 · guide config (w4 territory) · w3
+- https://estylon.substack.com/p/training-an-ideogram-4-style-lora · secondary · 2026-12-08 · settings, caption/trigger advice, troubleshooting · w4
+- https://www.runcomfy.com/trainer/ai-toolkit/ideogram4-lora-training · secondary (vendor) · 2026-12-08 · settings, trigger advice, troubleshooting · w4
+- https://www.mindstudio.ai/blog/ideogram-4-open-weight-image-model-fine-tune · secondary · 2026-12-08 · confirmed generic · w4
+- https://batmanosama.kit.com/9fee60068c · community · 2026-12-08 · rank 64 / 3000 steps datum · w4
+- https://github.com/3xela/ideogram-lora · secondary · 2026-12-08 · demo settings, JSON advice, safety placeholder · w4
+- https://hn.svelte.dev/item/48385829 · community · 2026-12-08 · safety filter, ComfyUI CFG comment · w4
+- https://hn.algolia.com/api/v1/search?query=ideogram%204%20lora · community · 2026-12-08 · no training hits · w4
+- https://huggingface.co/ideogram-ai/ideogram-4-fp8/discussions · community · 2026-12-08 · titles, safety-filter threads · w4
+- https://huggingface.co/ideogram-ai/ideogram-4-fp8/discussions/4 · community · 2026-12-08 · FP8 vs BF16 quality · w4
+- https://huggingface.co/ideogram-ai/ideogram-4-fp8/discussions/20 · community · 2026-12-08 · licence only, no training content · w4
+- https://huggingface.co/chfm/ideogram_4_unconditional_lora · secondary · 2026-12-08 · unconditional-pass LoRA description · w4
+- https://api.github.com/repos/ideogram-oss/ideogram4/git/trees/main?recursive=1 · primary · 2026-12-08 · full tree listing (46 entries, not truncated) · w5
+- https://api.github.com/repos/ideogram-oss/ideogram4/branches · primary · 2026-12-08 · single branch main at 990fe1c4 · w5
+- https://api.github.com/repos/ideogram-oss/ideogram4/commits?per_page=5 · primary · 2026-12-08 · head commit and date · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/pipeline_ideogram4.py · primary · 2026-12-08 · loop, CFG, noise init, literal search · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/scheduler.py · primary · 2026-12-08 · schedule, clamps, resolution shift · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/sampler_configs.py · primary · 2026-12-08 · presets (verbatim) · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/run_inference.py · primary · 2026-12-08 · CLI defaults, literal search · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/modeling_ideogram4.py · primary · 2026-12-08 · timestep embedding · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/constants.py · primary · 2026-12-08 · literal search · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/latent_norm.py · primary · 2026-12-08 · literal search · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/quantized_loading.py · primary · 2026-12-08 · literal search · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/src/ideogram4/__init__.py · primary · 2026-12-08 · literal search · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/docs/pipeline.md · primary · 2026-12-08 · pseudocode, doc time convention · w5
+- https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/docs/inference.md, docs/model_architecture.md, docs/development.md, docs/prompting.md, README.md · primary · 2026-12-08 · literal search (5 files) · w5
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/src/musubi_tuner/ideogram4/ideogram4_utils.py · primary · 2026-12-08 · initial_sigma mechanism, CFG, Euler · w5
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/src/musubi_tuner/ideogram4_train_network.py · primary · 2026-12-08 · default 1.004 for training samples · w5
+- https://raw.githubusercontent.com/kohya-ss/musubi-tuner/main/docs/ideogram4.md · primary · 2026-12-08 · doc wording, no rationale · w5
+- https://api.github.com/repos/kohya-ss/musubi-tuner/commits?path=src/musubi_tuner/ideogram4/ideogram4_utils.py · primary · 2026-12-08 · file history · w5
+- https://api.github.com/repos/kohya-ss/musubi-tuner/commits/513b689e09b0788df862fa9861e1d5fb6f7da025 · primary · 2026-12-08 · squash commit bullets · w5
+- https://api.github.com/repos/kohya-ss/musubi-tuner/commits/4e0b45ddfaebe44ea5128b522aa222aff4b13e55 · primary · 2026-12-08 · introducing diff · w5
+- https://api.github.com/repos/kohya-ss/musubi-tuner/pulls/966 and /pulls/966/commits · primary · 2026-12-08 · PR metadata, branch commit list · w5
+- https://api.github.com/repos/kohya-ss/musubi-tuner/issues/966/comments · primary record / community content · 2026-12-08 · stated rationale · w5
+- https://api.github.com/repos/Comfy-Org/ComfyUI/commits?per_page=1 · primary · 2026-12-08 · master head 4bfb6f83 · w5
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/master/comfy_extras/nodes_ideogram4.py · primary · 2026-12-08 · scheduler node · w5
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4bfb6f835adb046b3759a8cf7d1049f1bd07eb66/comfy_extras/nodes_custom_sampler.py · primary · 2026-12-08 · DualModelGuider, Guider_DualModel, CFGOverride · w5
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4bfb6f835adb046b3759a8cf7d1049f1bd07eb66/comfy/samplers.py and comfy/model_sampling.py · primary · 2026-12-08 · cfg_function, cfg1 skip, percent_to_sigma, CONST · w5
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4bfb6f835adb046b3759a8cf7d1049f1bd07eb66/comfy/ldm/ideogram4/model.py and https://api.github.com/repos/Comfy-Org/ComfyUI/commits?path=comfy_extras/nodes_custom_sampler.py · primary · 2026-12-08 · timestep flip, guider history · w5
+- https://huggingface.co/api/models/BitPoet/Ideogram4-Inpaint-LoRA/tree/main · primary · 2026-12-08 · file listing · w6
+- https://huggingface.co/BitPoet/Ideogram4-Inpaint-LoRA/raw/main/ai-toolkit_example_job_config.json · primary · 2026-12-08 · row B · w6
+- https://huggingface.co/api/models/linoyts/ideogram4-yarn-art-fp8/tree/main/logs/dreambooth-ideogram4-lora · primary · 2026-12-08 · row F listing · w6
+- https://huggingface.co/linoyts/ideogram4-yarn-art-fp8/raw/main/README.md · primary · 2026-12-08 · card has no flags · w6
+- https://huggingface.co/api/models/jmanhype/Ideogram-4.0-LoRAs/tree/main (+ /block_mission_2004) · primary · 2026-12-08 · listings · w6
+- https://huggingface.co/jmanhype/Ideogram-4.0-LoRAs/raw/main/train_ektachrome_style_v1.yaml · primary · 2026-12-08 · row A · w6
+- https://huggingface.co/api/models/jmanhype/Ektachrome-LoRA-v1-Ideogram-v4/tree/main · primary · 2026-12-08 · listing · w6
+- https://huggingface.co/api/models/kayte0342/ideogram4_panorama_lora/tree/main · primary · 2026-12-08 · listing, no config · w6
+- https://huggingface.co/api/models/DeverStyle/Ideogram-4.0-Loras/tree/main · primary · 2026-12-08 · listing, no config · w6
+- https://api.github.com/repos/ostris/ai-toolkit/git/trees/main?recursive=1 · primary · 2026-12-08 · ideogram paths · w6
+- https://api.github.com/repos/ostris/ai-toolkit/contents/config/examples · primary · 2026-12-08 · no Ideogram example · w6
+- https://raw.githubusercontent.com/ostris/ai-toolkit/main/extensions_built_in/diffusion_models/ideogram4/ideogram4.py · primary · 2026-12-08 · arch defaults · w6
+- https://raw.githubusercontent.com/ostris/ai-toolkit/main/toolkit/config_modules.py · primary · 2026-12-08 · core defaults · w6
+- https://raw.githubusercontent.com/ostris/ai-toolkit/main/ui/src/app/jobs/new/options.tsx · primary · 2026-12-08 · shared UI defaults · w6
+- https://raw.githubusercontent.com/bghira/SimpleTuner/main/documentation/quickstart/IDEOGRAM4.md · primary · 2026-12-08 · quickstart · w6
+- https://raw.githubusercontent.com/bghira/SimpleTuner/main/simpletuner/examples/ideogram/fp8/default/peft-lora/config.json · primary · 2026-12-08 · row D · w6
+- https://replicate.com/simpletuner/ideogram-4/api · secondary (hosted trainer schema) · 2026-12-08 · defaults · w6
+- https://raw.githubusercontent.com/huggingface/diffusers/main/examples/dreambooth/train_dreambooth_lora_ideogram4.py · primary · 2026-12-08 · row E · w6
+- https://raw.githubusercontent.com/3xela/ideogram-lora/main/examples/configs/penguin.yaml and `.../ideogram_lora/train_lora.py` · primary · 2026-12-08 · row C · w6
+- https://diffsynth-studio-doc.readthedocs.io/en/latest/Model_Details/Ideogram-4.html · primary docs · 2026-12-08 · flags only · w6

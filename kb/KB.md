@@ -11,7 +11,7 @@ thresholds:
   hops_to_answer: 2
   orphan_notes: 0
   stale_days: 180
-last_fit_check: 2026-12-07
+last_fit_check: 2026-12-08
 last_rebalance: none
 ---
 # Image-model training knowledge base
@@ -108,3 +108,7 @@ This repository is public. Everything under `kb/` is checked in and must be safe
   INDEX (experiments also via README in 2); models 2/12, practices 9/12, experiments 2026 4/60,
   index rows ~20/60, 0 orphans. No rebalance needed; practices nears its limit (split into
   captioning / training / evaluation sub-areas past 12).
+- 2026-12-08 — fit-check after ingesting run 2026-12-08-ideogram4-lora-community-findings: FITS. All 6
+  access patterns still answer in 1 hop from INDEX (experiments via README in 2). Counts: models 2/12, practices 9/12
+  (no new notes; 4 edited), experiments 2026 4/60, index rows ~22/60, 0 orphans. The material fits the
+  scheme (model facts and practices); no rebalance.

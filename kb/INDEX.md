@@ -6,7 +6,7 @@ Start here. Charter and rules: [KB.md](KB.md).
 See [notes/models/README.md](notes/models/README.md).
 
 - [Qwen-Image](notes/models/qwen-image.md): musubi-tuner full finetune, LR band, keys, memory
-- [Ideogram 4](notes/models/ideogram-4.md): JSON caption schema and verifier, musubi LoRA gotchas, memory/speed, pitfalls
+- [Ideogram 4](notes/models/ideogram-4.md): JSON caption schema and verifier, musubi LoRA gotchas, reference vs ComfyUI vs musubi inference, outside training evidence, memory/speed, pitfalls
 
 ## Practices
 See [notes/practices/README.md](notes/practices/README.md).
@@ -30,4 +30,5 @@ See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newes
 ## Runs (research records)
 Immutable source records under [runs/](runs/), one directory per run.
 
+- [2026-12-08 Ideogram 4 LoRA community findings](runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md) · outside settings (no outcomes), trainer defaults, reference vs ComfyUI vs musubi inference; 1.004 start is musubi's, not the reference's · well-supported (code), uncertain (settings) · 2026-12-08 · standard run
 - [2026-12-07 small-dataset training sources](runs/2026-12-07-small-dataset-training-sources/00-brief.md) (operator's Qwen-Image run log + chatbot conversation)

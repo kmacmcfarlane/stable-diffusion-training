@@ -47,6 +47,13 @@ where CFG 1 had already turned the subject into swirls [observed].
 - **Group by prompt**: CFG 1, 2, 3 next to each other for each prompt. In musubi, `cfg_scale` can
   be set per prompt subset. [observed]
 - **Use simple prompts** to show style transfer. Long prose prompts made progress hard to read. [observed]
+- **Trainer-side samples are not the reference sampler.** On Ideogram 4, musubi's training samples:
+  - start at sigma 1.004, a safety-filter workaround (the reference starts at 0.99988);
+  - run the negative pass through the LoRA'd DiT, unless the unconditional-DiT sampling flags are set.
+
+  Judge style, and confirm any isolated spike, on renders from the real inference tool with
+  the reference schedule. Count model-drawn refusal cards per checkpoint before rating it. [E3;
+  [model note](../models/ideogram-4.md#inference-reference-vs-comfyui-vs-musubi)]
 
 ## Bookkeeping (where most errors came from)
 
@@ -63,3 +70,5 @@ where CFG 1 had already turned the subject into swirls [observed].
 - 2026-12-07: created from the operator's Qwen-Image runs and chatbot conversation
   ([run](../../runs/2026-12-07-small-dataset-training-sources/01-synthesis.md), E2, E5).
 - 2026-12-07: linked the Ideogram 4 conditional-only LoRA case.
+- 2026-12-08: trainer-side samples vs reference sampler, from
+  [run 2026-12-08](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md).
