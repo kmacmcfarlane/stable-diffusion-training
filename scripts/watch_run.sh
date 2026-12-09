@@ -7,7 +7,7 @@
 # 1 = failed or stopped early, 2 = timed out (still running).
 set -u
 MODE=$1 HOST=$2 R=$3 UNIT=$4
-st() { ssh "$HOST" "test -f $R/DONE && echo done || (systemctl --user is-active -q $UNIT && echo running || echo stopped)" 2>/dev/null; }
+st() { ssh "$HOST" "test -f $R/FAILED && echo failed || test -f $R/DONE && echo done || (systemctl --user is-active -q $UNIT && echo running || echo stopped)" 2>/dev/null; }
 summary() { ssh "$HOST" "grep -E '^===|FAILED|TRAIN EXIT|abort|Traceback|Error|wandb: (Syncing|View)' $R/run.log | tail -8; tail -c 400 $R/run.log | tr '\r' '\n' | grep -E '[0-9]+/[0-9]+ \[' | tail -1; nvidia-smi --query-gpu=memory.used --format=csv,noheader"; }
 if [ "$MODE" = startup ]; then
   for i in $(seq 1 180); do   # up to 60 min (caching + base grid come first)
