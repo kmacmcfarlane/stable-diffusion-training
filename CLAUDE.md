@@ -52,6 +52,28 @@ Settled facts that are easy to get wrong:
   forward hooks (ComfyUI merges them, so results can differ).
 - Ideogram 4 weights carry a non-commercial license.
 
+## Working agreement
+
+- **Aim:** LoRAs that look right in the operator's own ComfyUI pipeline. Judge results there
+  (via the checkpoint-sampler session); trainer-side samples are a rough signal at most.
+- **Roles:** the agent runs experiments autonomously within a run budget the operator approved,
+  keeps every run watched (eager startup check, then a finish watcher) and logged to the
+  operator's self-hosted W&B; the operator reviews and steers. Agent-judged results stay
+  evidence grade E2 until the operator verifies them (`kb/KB.md` § Evidence grades).
+- **Loop:** finding → web research on it (research skill, landing in `kb/`) → a graded proposal
+  → watched run → decision-first ComfyUI review → report. The procedure, commands and report
+  template are in the `experiment-loop` skill (`.claude/skills/experiment-loop/SKILL.md`): read
+  it before planning, launching or reporting a run.
+- **Reports** always end with how the operator can review (where to look, what to look at
+  first, what it answers) and how to steer (a reply format, which session needs a go).
+- **Improve the method:** when a run or the operator's feedback shows a better way of working,
+  edit the `experiment-loop` skill (or this file) in the same piece of work. Methods are meant
+  to evolve toward the repo's aim.
+- **Durable context lives in the repo, not in the global memory tool:** how we work goes in
+  this file or the `experiment-loop` skill, settled knowledge and graded findings in `kb/`,
+  private working notes in the sidecar. The memory tool is global to every project, is not
+  organised around this problem and accumulates clutter; do not use it for this repo.
+
 ## This repository is public
 
 Everything checked in here (code, prompts, configs, `kb/`, this file) is published. Before
@@ -86,18 +108,6 @@ Research: [RESEARCH.md](RESEARCH.md) — where this repo's research lands and it
 
 - Run commands on lucy over SSH. Long-running jobs (training, caching, batch captioning)
   go in `tmux` or `systemd-run --user` on lucy, not tied to an SSH session.
-- Before choosing the next experiment after a finding, search the web for others' experience with that
-  finding (standard practice), with the research skill so results land in `kb/` graded by
-  `kb/KB.md` § Evidence grades. Outside reports suggest experiments; they never override our own results.
-- Every training run is watched (standard practice). Right after launch, check it eagerly
-  until it is confirmed running steps (caching, config, credential and OOM errors show up
-  before step 1), then keep a watcher on it until it finishes or fails, so a failure is acted
-  on at once: `scripts/watch_run.sh startup|done <host> <run dir> <unit>` as a background
-  command.
-- Every training run logs to the operator's self-hosted W&B server (standard practice): pass
-  `--log_with wandb --log_tracker_name <project> --wandb_run_name <run name>` to musubi, with
-  `WANDB_BASE_URL` pointing at the server. Credentials come from the training host's W&B login
-  (netrc); never put a key in a command, a config or this repo.
 - Record measurements (peak VRAM, step time, token counts, verifier pass rates) in the
   spike's notes under `.claude-sandbox/research/`, with the command that produced them.
 - Never commit API keys (Anthropic, xAI/Grok): they go in `.claude-sandbox/env` or on
