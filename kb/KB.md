@@ -61,6 +61,24 @@ The information splits three ways: facts about a thing (model), advice that gene
 (practice), and evidence with a date (experiment). Practice and model notes cite the experiment
 notes that changed them; an experiment note links back to the practices it informed.
 
+## Evidence grades
+
+Every claim in a note carries one grade, written in brackets after it, and a note's TL;DR states the
+grade of what it rests on. Our own controlled experiments outrank outside talk, however confident.
+
+| Grade | Meaning |
+|---|---|
+| **E1 verified** | Our own experiment, result reviewed and confirmed by the operator |
+| **E2 ours** | Our own experiment, result judged by an agent (sub-agent review of samples), not yet operator-verified |
+| **E3 reproducible** | Outside source with artifacts that let it be checked: code, a published model with its training config, a bug report with a repro, a reference implementation |
+| **E4 reported** | Outside source that states its settings and result but gives nothing to check it with |
+| **E5 talk** | Opinion, advice or rumour without settings or results; chatbot advice |
+| **G general** | Holds for other models or general practice, not shown for this model (any of the above, borrowed) |
+
+Rules: an E4/E5/G claim never overrides an E1/E2 result; it can only suggest an experiment. When an
+outside source contradicts our result, record both with their grades. Promote E2 to E1 when the
+operator confirms. Older notes written with [observed]/[advice] tags map to E1-E2/E5.
+
 ## Privacy and check-in rules
 
 This repository is public. Everything under `kb/` is checked in and must be safe to publish:

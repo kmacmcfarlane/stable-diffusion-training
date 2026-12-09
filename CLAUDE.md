@@ -86,6 +86,9 @@ Research: [RESEARCH.md](RESEARCH.md) — where this repo's research lands and it
 
 - Run commands on lucy over SSH. Long-running jobs (training, caching, batch captioning)
   go in `tmux` or `systemd-run --user` on lucy, not tied to an SSH session.
+- Before choosing the next experiment after a finding, search the web for others' experience with that
+  finding (standard practice), with the research skill so results land in `kb/` graded by
+  `kb/KB.md` § Evidence grades. Outside reports suggest experiments; they never override our own results.
 - Every training run is watched (standard practice). Right after launch, check it eagerly
   until it is confirmed running steps (caching, config, credential and OOM errors show up
   before step 1), then keep a watcher on it until it finishes or fails, so a failure is acted
