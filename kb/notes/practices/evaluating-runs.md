@@ -55,6 +55,27 @@ where CFG 1 had already turned the subject into swirls [observed].
   the reference schedule. Count model-drawn refusal cards per checkpoint before rating it. [E3;
   [model note](../models/ideogram-4.md#inference-reference-vs-comfyui-vs-musubi)]
 
+## Reading spikes and fades
+
+Why spikes and fades happen: [peak-then-fade](peak-then-fade.md).
+
+- **One strong checkpoint between plain neighbours is noise until shown otherwise.** Count it
+  only if it holds on two adjacent checkpoints and on a second seed. [G; adopted 2026-12-12]
+- **Sweep the readout before retraining.** On the spike save, its neighbours and a late save,
+  vary the guidance (1, 3, 7) and the LoRA multiplier (0.5-2) at fixed seeds. [G]
+  - A spike that vanishes at low guidance was amplification.
+  - A faded save that recovers at a 1.5x multiplier lost magnitude, not style.
+- **Conditional-only LoRAs are amplified by true asymmetric CFG.** With the base unconditional
+  model on the negative pass, guidance w multiplies the LoRA's change by w (about 7 on
+  Ideogram 4). Single-model CFG with the LoRA on both passes shows it at about 1x. The two
+  paths can disagree on whether a spike exists. [code + inference, unmeasured]
+- **Trainer samples may be small.** musubi renders trainer samples at 256×256 unless each prompt
+  sets the size. [code]
+- **Averaging is a diagnostic.** If an average of the saves around a spike is plain, the spike
+  was an excursion. [G]
+- **Dense saves around a suspected peak** (every 50-100 steps) show its width. Use them in a
+  reseed, not as routine. [G]
+
 ## Bookkeeping (where most errors came from)
 
 - A run labelled constant that was really cosine, and a run labelled AdamW that was really
@@ -72,3 +93,5 @@ where CFG 1 had already turned the subject into swirls [observed].
 - 2026-12-07: linked the Ideogram 4 conditional-only LoRA case.
 - 2026-12-08: trainer-side samples vs reference sampler, from
   [run 2026-12-08](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md).
+- 2026-12-12: reading spikes and fades (repeat rule, readout sweeps, CFG amplification, 256 px
+  trainer samples), from [run 2026-12-12](../../runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md).

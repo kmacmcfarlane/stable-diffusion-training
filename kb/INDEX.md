@@ -18,6 +18,7 @@ See [notes/practices/README.md](notes/practices/README.md).
 - [Evaluating runs](notes/practices/evaluating-runs.md) (CFG 1, checkpoints, seeds)
 - [Memory and speed](notes/practices/memory-and-speed.md)
 - [Dataset size and regularization](notes/practices/dataset-size-and-regularization.md)
+- [Peak then fade](notes/practices/peak-then-fade.md): why style spikes then fades instead of breaking; fade vs copy vs break; mechanisms with cheap tests
 
 ## Experiments
 See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newest first). Latest:
@@ -30,5 +31,6 @@ See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newes
 ## Runs (research records)
 Immutable source records under [runs/](runs/), one directory per run.
 
+- [2026-12-12 Style LoRA peak then fade](runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md) · why transfer spikes then fades: content-bound learning, batch-1 noise read through ~7x asymmetric CFG, bounded LoRA reach; musubi code facts · well-supported (frame, code), uncertain (cause of our spike) · 2026-12-12 · standard run
 - [2026-12-08 Ideogram 4 LoRA community findings](runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md) · outside settings (no outcomes), trainer defaults, reference vs ComfyUI vs musubi inference; 1.004 start is musubi's, not the reference's · well-supported (code), uncertain (settings) · 2026-12-08 · standard run
 - [2026-12-07 small-dataset training sources](runs/2026-12-07-small-dataset-training-sources/00-brief.md) (operator's Qwen-Image run log + chatbot conversation)

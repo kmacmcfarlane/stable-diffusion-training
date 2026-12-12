@@ -11,7 +11,7 @@ thresholds:
   hops_to_answer: 2
   orphan_notes: 0
   stale_days: 180
-last_fit_check: 2026-12-08
+last_fit_check: 2026-12-12
 last_rebalance: none
 ---
 # Image-model training knowledge base
@@ -112,3 +112,9 @@ This repository is public. Everything under `kb/` is checked in and must be safe
   access patterns still answer in 1 hop from INDEX (experiments via README in 2). Counts: models 2/12, practices 9/12
   (no new notes; 4 edited), experiments 2026 4/60, index rows ~22/60, 0 orphans. The material fits the
   scheme (model facts and practices); no rebalance.
+- 2026-12-12 — fit-check after ingesting run 2026-12-12-style-lora-peak-then-fade: FITS. All 6 access
+  patterns answer in 1 hop from INDEX (experiments via README in 2); the new practice note is linked from
+  INDEX, the practices README and evaluating-runs. Counts: models 2/12, practices 10/12 (1 new, 4 edited
+  incl. the model note), experiments 2026 4/60, index rows ~24/60, 0 orphans. The material fits the scheme
+  (a generalising practice plus model facts). Practices is 2 below its limit; split into captioning /
+  training / evaluation sub-areas at the next new practice note.

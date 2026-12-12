@@ -67,9 +67,37 @@ the first guess.
   least supported next lever. Details are in the
   [run](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md#cross-lane-work).
 
+**Ideogram 4 LoRA thresholds (ours, E2).** Rank 32/alpha 32, AdamW8bit, batch 1, 1024 px,
+225 images, constant LR:
+
+| LR | Result |
+|---|---|
+| 1e-4 | near base to 10,000 steps, mild painterly drift |
+| 2e-4 | strong transfer at step 1000 only (full captions) |
+| 4e-4 | dark collapse at step 2000, strong but distorted at 3000 |
+
+Cosine decay settled plain. Why, and how to read it: [peak-then-fade](peak-then-fade.md).
+
+**LoRA LR, warmup and decay (2026-12-12)** [G unless tagged]:
+
+- LoRA improves with LR until it diverges, and its best LR sits about 10x the full-fine-tune LR
+  (Biderman et al., Llama-2-7B). The usable LoRA LR is therefore the highest stable one, and
+  the edge is sharp.
+- Adam's second-moment timescale is about 1/(1-beta2) = 1000 steps at beta2 0.999; Ma & Yarats
+  suggest a warmup of 2/(1-beta2), about 2000 steps.
+- In musubi, warmup with `--lr_scheduler constant` raises an error at startup. Use
+  `constant_with_warmup` [code].
+- LR decay acts like averaging the constant-LR trajectory (the SWA premise). It settles at the
+  trajectory's mean, which for a weak transfer effect can be plain [G + E2].
+- Rank raised at alpha = rank also raises the effective step [code + G]; see
+  [peak-then-fade](peak-then-fade.md#rules-for-reading-sweeps-and-designing-the-next-run).
+
 ## History
 
 - 2026-12-07: created from the operator's Qwen-Image runs and chatbot conversation
   ([run](../../runs/2026-12-07-small-dataset-training-sources/01-synthesis.md)).
 - 2026-12-08: Ideogram 4 outside LR record and exposure index
   ([run](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md)).
+- 2026-12-12: Ideogram 4 LoRA thresholds (E2); LoRA LR edge, Adam warmup timescale, musubi
+  warmup scheduler, decay as averaging
+  ([run](../../runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md)).

@@ -14,3 +14,4 @@ linked to `../models/`. Limit: 12 notes, then split into sub-areas.
 | [evaluating-runs.md](evaluating-runs.md) | CFG 1 as the overfit indicator, step-0 samples, fixed seeds, checkpoint cadence, prompt types, stop rule, naming |
 | [memory-and-speed.md](memory-and-speed.md) | Memory/speed knobs (block swap, fused backward, bf16, FP8, gradient checkpointing); measured 24 GB and 96 GB examples incl. Ideogram 4 LoRA; checkpoint and cache disk use |
 | [dataset-size-and-regularization.md](dataset-size-and-regularization.md) | Small vs ~225-image sets; when reg images help, how to make and mix them |
+| [peak-then-fade.md](peak-then-fade.md) | Why a style LoRA peaks then fades instead of breaking; fade vs copy vs break; ranked mechanisms with cheap tests; sweep-reading rules |

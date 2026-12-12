@@ -1,8 +1,8 @@
 ---
 question: What are Ideogram 4's training facts, caption schema, musubi-tuner usage, memory and speed, and pitfalls?
 run: none (source: this repo's Ideogram 4 spike, 2026-12; notes in the untracked sidecar); outside evidence from run 2026-12-08-ideogram4-lora-community-findings
-date: 2026-12-08
-retrieved: 2026-12-08
+date: 2026-12-12
+retrieved: 2026-12-12
 intensity: standard
 shape: kb
 confidence: well-supported
@@ -109,6 +109,37 @@ compositional_deconstruction
   samples differ from the reference twice over: this negative pass and the 1.004 start. Judge
   style on ComfyUI renders. [E3]
 - **No caption dropout** in the Ideogram 4 LoRA trainer. [E3]
+- **Training-dynamics facts read from code** (upstream commit f8a1b03, 2026-09-27; run
+  2026-12-12) [code]:
+  - **Scale and rank.** Scale = alpha / rank. Rank 64/alpha 64 has the same scale as 32/32 but
+    takes a larger effective step; a matched rank-64 arm uses alpha ≈ 32-45.
+  - **Flags.** LoRA+ (`--network_args loraplus_lr_ratio=`), rank and module dropout, and an
+    adapter norm cap (`--scale_weight_norms`) are flags. There is no rsLoRA.
+  - **Optimizer and scheduler.** With empty `optimizer_args`, no `weight_decay` reaches
+    `AdamW8bit`, so bitsandbytes' unpinned default applies; set it explicitly. Gradient clipping
+    defaults to 1.0. The scheduler defaults to constant with 0 warmup; warmup needs
+    `constant_with_warmup`, because `constant` plus warmup raises an error.
+  - **Seed.** One `--seed` drives LoRA init, data order, timestep draws and noise together.
+    Trainer sampling saves and restores the RNG.
+  - **Timesteps.** `ideogram4_shift` hard-codes std 1.5; `--sigmoid_scale` and
+    `--discrete_flow_shift` do not affect it. At 1024 px it puts 67.8% of draws at t > 0.5 and
+    6.2% at log-SNR < -6 (computed).
+    - Alternatives: `logsnr` (`--logit_mean/--logit_std`); `--min/max_timestep`, which rescale
+      linearly unless `--preserve_distribution_shape` is set; `--num_timestep_buckets`.
+    - Loss weighting is rejected.
+  - **Diagnostics.** `--log_loss_stats` and `--log_grad_metrics` exist.
+  - **No in-training EMA.** `lora_post_hoc_ema.py` averages saved LoRA files and works on
+    Ideogram 4 files, with traps:
+    - each *file* counts as one EMA step;
+    - the default `--beta 0.95` puts 70-86% of the weight on the **oldest** of 4-8 files;
+    - in `--sigma_rel` mode the first file gets weight 0, and values ≥ 0.2887 crash;
+    - files are ordered by mtime unless `--no_sort`;
+    - B and A are averaged separately, valid only within one run;
+    - no flag gives a plain mean; repeat the first file with `--sigma_rel 0.28` to approximate one.
+  - **Trainer samples** render at **256×256** unless each prompt sets `--w/--h`. By default they
+    use single-DiT CFG with the LoRA on both passes. Under true asymmetric CFG the LoRA's change
+    is multiplied by the guidance scale (7 for 18 of 20 steps) [inference]. See
+    [peak-then-fade](../practices/peak-then-fade.md).
 - **Check the checkout's date.** Tracker #1139 (merged 2026-09-27) fixed an uninitialised
   Ideogram 4 rotary embedding and recommends re-caching. #1171 (open) says training-time
   sampling left the LoRA outside eval mode, so network dropout reached the samples. [E4:
@@ -231,3 +262,6 @@ included).
   LoRA'd negative pass in trainer samples, outside training evidence, and safety-card reports.
   Corrected our attribution of 1.004 to the reference
   ([run 2026-12-08-ideogram4-lora-community-findings](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md)).
+- 2026-12-12: musubi training-dynamics facts read from code (scale, optimizer and scheduler
+  defaults, seed, timestep options, post-hoc EMA traps, trainer-sample size and CFG path)
+  ([run 2026-12-12-style-lora-peak-then-fade](../../runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md)).
