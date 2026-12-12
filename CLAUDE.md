@@ -74,6 +74,21 @@ Settled facts that are easy to get wrong:
   private working notes in the sidecar. The memory tool is global to every project, is not
   organised around this problem and accumulates clutter; do not use it for this repo.
 
+## Skills: general vs the operator's own
+
+Keep general method separate from the operator's personal workflow:
+
+- **General skills** live in this repo under `.claude/skills/<name>/` and are public and
+  generic: model facts, pipeline behaviour, prompting per model family, evaluation practice,
+  fed from `kb/`. Examples: `experiment-loop`, `caption-compare`, `stable-diffusion`. When a
+  skill proves useful beyond this repo, propose promoting it to the operator's plugins
+  marketplace instead of copying it.
+- **The operator's workflow profile** (their models, settings habits, favourite prompts, taste)
+  is private and lives only in the sidecar: `.claude-sandbox/research/operator-workflow/`
+  (`workflow-profile.md` first). Read it when choosing defaults (CFG, steps, prompts) for this
+  operator; never copy its contents into a checked-in file. A general skill may say "use the
+  operator's profile if present", nothing more.
+
 ## This repository is public
 
 Everything checked in here (code, prompts, configs, `kb/`, this file) is published. Before
