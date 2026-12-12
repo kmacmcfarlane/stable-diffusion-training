@@ -57,6 +57,12 @@ Short, in plain words, always ending with how the operator can take part:
    "change X"), and which session needs a go for what.
 5. **The decision waiting on you**, if any.
 
+**Names last, verbatim.** Whenever a report asks the operator to look at samples, its final lines
+(after every tool call, the last thing on screen) list exactly what to select in the sampler app,
+copied from the app or the sampler session, never paraphrased or invented: the training run /
+model name as the app lists it, the study name, and the checkpoint steps. The operator navigates by
+those strings.
+
 ## Pitfalls we have hit
 
 - Judging on a pipeline the operator does not use: decisions made on trainer-side samples had
