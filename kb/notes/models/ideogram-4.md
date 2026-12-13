@@ -226,6 +226,11 @@ included).
 
 ## Pitfalls
 
+- **Same-seed reruns do not reproduce.** A musubi LoRA rerun with identical seed, captions, arguments
+  and trainer commit gave unrelated weights (mean per-module cosine of B·A ~0.14 at 250-1000 steps).
+  Treat every rerun as a new seed. Cause not traced (candidates: unseeded bucket shuffle,
+  nondeterministic kernels, dataloader workers). [E2, measured]
+
 - **"Image blocked by safety filter" drawn by the model.** The base model sometimes renders a
   placeholder image with that text itself. It is model behaviour, not a pipeline filter (nothing
   in musubi blocks the output). Seen with a trigger slug plus a portrait prompt; plain-text

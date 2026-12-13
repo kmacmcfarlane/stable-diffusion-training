@@ -76,8 +76,9 @@ those strings.
   against base on the same prompt, and sweep strength before calling it weak (`stable-diffusion`
   skill § Prompts).
 - When the operator likes a region between saved checkpoints, rerun that recipe with dense saves
-  (every 50) rather than guessing. With a constant LR and the same seed, the rerun follows the old
-  run's trajectory, and its shared steps double as a determinism check.
+  (every 50) rather than guessing. Do not assume the rerun reproduces the old run: with the same seed,
+  captions, arguments and trainer, a musubi rerun gave unrelated LoRA weights (cosine ~0.14 at equal
+  steps). Treat the rerun as a new seed, and compare it with the old run at the steps they share.
 
 ## Where things are kept
 

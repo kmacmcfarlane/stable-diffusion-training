@@ -49,7 +49,7 @@ audience: agents
 | r07 | 4e-4 constant + warmup | 3000 | terse | excursions: dark at 2000, strong but distorted at 3000 (the break edge) |
 | r08 | 1e-4 constant | 10000 | terse | near base on neutral prompts; clearly stylised with voice prompts |
 | r09 | 2e-4 constant, seed 7 | 1500 | phrase | r02 reseeded: stylised 600-1400, flavour changes per step, none as dense as r02@1000 |
-| r10 | 1e-4 constant, seed 42 | 1000 | phrase | r01's exact recipe with saves every 50: the region the operator preferred. Pending |
+| r10 | 1e-4 constant, seed 42 | 1000 | phrase | r01's exact recipe with saves every 50, for the region the operator preferred. **Did not reproduce r01:** cosine of the LoRA deltas (B·A) per module was ~0.14 at steps 250/500/750, so it is effectively a new seed. Samples pending |
 
 - The weight-change norm of the LoRA grows monotonically through every run. Nothing "heals"; what
   changed was the prompts.
@@ -93,3 +93,4 @@ Write the subject freely; write the *style fields* the way the training captions
 ## History
 
 - 2026-12-12: created from runs r02-r09 and experiment B; r10 launched.
+- 2026-12-12: r10 finished; same-seed rerun not reproducible (E2, measured on the weights).
