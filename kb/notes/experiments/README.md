@@ -6,7 +6,8 @@ results with numbers, conclusion, and links to the practice and model notes it i
 
 | Date | Note | Model / method | Outcome |
 |---|---|---|---|
-| 2026-12-07 | [2026/2026-12-07-ideogram4-lora-r01.md](2026/2026-12-07-ideogram4-lora-r01.md) | Ideogram 4 / LoRA r32, 1e-4, 4k steps, split trigger phrase | Pending |
+| 2026-12-07 to 12-12 | [2026/2026-12-12-ideogram4-lora-series-r02-r10.md](2026/2026-12-12-ideogram4-lora-series-r02-r10.md) | Ideogram 4 / LoRA r32, r02-r10: LR 1e-4 to 4e-4, constant vs cosine, phrase vs terse captions, reseed, dense saves | Judge with dataset-voice prompts in ComfyUI; 2e-4 @1000 at strength 0.75-1.0 best so far (partly seed luck); phrase optional; r10 pending (E2) |
+| 2026-12-07 | [2026/2026-12-07-ideogram4-lora-r01.md](2026/2026-12-07-ideogram4-lora-r01.md) | Ideogram 4 / LoRA r32, 1e-4, 4k steps, split trigger phrase | Clean, weak on musubi grids; slug carries nothing |
 | 2026-12-05 to 12-07 | [2026/2026-12-07-ideogram4-caption-prompt-series.md](2026/2026-12-07-ideogram4-caption-prompt-series.md) | Ideogram 4 / image-to-JSON caption prompts v1-v3.2 | No boxes, no prompt examples; Claude Opus best; v3 56 vs v2 41; 225/225 pass |
 | 2026-12-07 (runs earlier) | [2026/2026-12-07-qwen-image-full-finetune-series.md](2026/2026-12-07-qwen-image-full-finetune-series.md) | Qwen-Image / full finetune, 225-image style set, 18 runs | const 2e-6, ~9k steps, fixed phrase: style learned, CFG 1 intact; 3e-6+ damages prior |
 | 2026-12-07 (runs earlier) | [2026/2026-12-07-qwen-image-small-set-full-finetune-series.md](2026/2026-12-07-qwen-image-small-set-full-finetune-series.md) | Qwen-Image / full finetune, 7-image set | Descriptive phrase beat bare slug; stable window ~1.4k-2.8k steps |

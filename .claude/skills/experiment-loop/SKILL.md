@@ -71,6 +71,13 @@ those strings.
   implementation before trusting its images (text-encoder taps, first sigma, latent decode).
 - A watcher that reads a log shared across attempts reports old failures: one log per attempt.
 - A launch script that marks a run done even when training failed: fail loudly.
+- Evaluation prompts in a neutral voice hid a learned style and produced a wrong "style fades"
+  conclusion. Evaluate a style LoRA with prompts in the dataset's voice, plus one neutral arm,
+  against base on the same prompt, and sweep strength before calling it weak (`stable-diffusion`
+  skill § Prompts).
+- When the operator likes a region between saved checkpoints, rerun that recipe with dense saves
+  (every 50) rather than guessing. With a constant LR and the same seed, the rerun follows the old
+  run's trajectory, and its shared steps double as a determinism check.
 
 ## Where things are kept
 

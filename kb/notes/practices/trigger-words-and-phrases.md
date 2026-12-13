@@ -36,6 +36,11 @@ encoder frozen it cannot learn a meaning of its own [advice].
 
 ## Making the phrase optional later (untested)
 
+Observed first (E2, Ideogram 4 LoRA, phrase in every caption): prompts that use the dataset's style
+wording without the phrase looked the same as with it. The wording carries the style, so the phrase
+can be optional at inference without a binding stage
+([series](../experiments/2026/2026-12-12-ideogram4-lora-series-r02-r10.md)). The stages below are for a slug that works *alone*.
+
 - Stage 2 "binding" pass from the best checkpoint: ~70-80% slug + phrase, 15-25% slug only,
   5-10% phrase only, for 2k-6k steps. Sample slug-only, phrase-only and both. Stop when slug-only
   matches. [advice; on the operator's to-do list]

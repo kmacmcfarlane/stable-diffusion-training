@@ -47,6 +47,9 @@ where CFG 1 had already turned the subject into swirls [observed].
 - **Group by prompt**: CFG 1, 2, 3 next to each other for each prompt. In musubi, `cfg_scale` can
   be set per prompt subset. [observed]
 - **Use simple prompts** to show style transfer. Long prose prompts made progress hard to read. [observed]
+  Exception, for a style LoRA trained on detailed captions: keep the subject simple but write the
+  style fields in the dataset's voice (next section). Neutral wording hid most of the learned
+  style. [E2, Ideogram 4]
 - **Trainer-side samples are not the reference sampler.** On Ideogram 4, musubi's training samples:
   - start at sigma 1.004, a safety-filter workaround (the reference starts at 0.99988);
   - run the negative pass through the LoRA'd DiT, unless the unconditional-DiT sampling flags are set.
@@ -54,6 +57,21 @@ where CFG 1 had already turned the subject into swirls [observed].
   Judge style, and confirm any isolated spike, on renders from the real inference tool with
   the reference schedule. Count model-drawn refusal cards per checkpoint before rating it. [E3;
   [model note](../models/ideogram-4.md#inference-reference-vs-comfyui-vs-musubi)]
+
+## Prompt in the dataset's voice
+
+A style LoRA trained on detailed captions learns its style tied to the caption wording. It
+shows the style when the prompt uses that wording, and looks near base on neutral prompts.
+[E2, Ideogram 4 r02-r09 in ComfyUI ([series](../experiments/2026/2026-12-12-ideogram4-lora-series-r02-r10.md))]
+
+- **Write the style fields the way the training captions do.** Lighting, background and palette
+  in the captions' recurring words. Keep the subject free. Avoid wording that summons the base
+  model's own prior (for a painted set: daylight, overcast, plain or studio backdrop).
+- **Judge against base on the same prompt.** That wording also moves the base model, so a LoRA's
+  effect is LoRA minus base on identical prompts and seeds.
+- **Keep one neutral-voice arm** to see how far the style generalises beyond its own wording.
+- **Sweep strength 0.75 / 1.0 / 1.25** before calling a checkpoint weak or overcooked. On Ideogram 4
+  the usable band was 0.75-1.0. [E2]
 
 ## Reading spikes and fades
 
@@ -95,3 +113,4 @@ Why spikes and fades happen: [peak-then-fade](peak-then-fade.md).
   [run 2026-12-08](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md).
 - 2026-12-12: reading spikes and fades (repeat rule, readout sweeps, CFG amplification, 256 px
   trainer samples), from [run 2026-12-12](../../runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md).
+- 2026-12-12: prompt in the dataset's voice; strength sweep before judging (Ideogram 4 series r02-r10, E2).

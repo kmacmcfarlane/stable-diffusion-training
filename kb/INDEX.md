@@ -15,7 +15,7 @@ See [notes/practices/README.md](notes/practices/README.md).
 - [Trigger words and phrases](notes/practices/trigger-words-and-phrases.md)
 - [Captioning](notes/practices/captioning.md) (tags and structured JSON) · [Caption dropout](notes/practices/caption-dropout.md)
 - [Comparing captioners](notes/practices/comparing-captioners.md) · [Measuring prompt leakage](notes/practices/measuring-prompt-leakage.md)
-- [Evaluating runs](notes/practices/evaluating-runs.md) (CFG 1, checkpoints, seeds)
+- [Evaluating runs](notes/practices/evaluating-runs.md) (CFG 1, checkpoints, seeds, prompting in the dataset's voice)
 - [Memory and speed](notes/practices/memory-and-speed.md)
 - [Dataset size and regularization](notes/practices/dataset-size-and-regularization.md)
 - [Peak then fade](notes/practices/peak-then-fade.md): why style spikes then fades instead of breaking; fade vs copy vs break; mechanisms with cheap tests
@@ -23,7 +23,8 @@ See [notes/practices/README.md](notes/practices/README.md).
 ## Experiments
 See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newest first). Latest:
 
-- [2026-12-07 Ideogram 4 LoRA r01](notes/experiments/2026/2026-12-07-ideogram4-lora-r01.md) (results pending)
+- [2026-12-12 Ideogram 4 LoRA series r02-r10](notes/experiments/2026/2026-12-12-ideogram4-lora-series-r02-r10.md): prompt in the dataset's voice; best so far 2e-4 @1000, strength 0.75-1.0 (E2)
+- [2026-12-07 Ideogram 4 LoRA r01](notes/experiments/2026/2026-12-07-ideogram4-lora-r01.md)
 - [2026-12-07 Ideogram 4 caption prompt series, v1 → v3.2](notes/experiments/2026/2026-12-07-ideogram4-caption-prompt-series.md)
 - [2026-12-07 Qwen-Image full-finetune series, 225-image set](notes/experiments/2026/2026-12-07-qwen-image-full-finetune-series.md)
 - [2026-12-07 Qwen-Image full-finetune series, 7-image set](notes/experiments/2026/2026-12-07-qwen-image-small-set-full-finetune-series.md)

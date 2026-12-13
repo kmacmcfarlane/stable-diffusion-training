@@ -252,7 +252,8 @@ included).
 ## Experiments
 
 - [2026-12-07 caption prompt series (v1 → v3.2)](../experiments/2026/2026-12-07-ideogram4-caption-prompt-series.md)
-- [2026-12-07 LoRA r01](../experiments/2026/2026-12-07-ideogram4-lora-r01.md) (results pending)
+- [2026-12-07 LoRA r01](../experiments/2026/2026-12-07-ideogram4-lora-r01.md)
+- [2026-12-12 LoRA series r02-r10](../experiments/2026/2026-12-12-ideogram4-lora-series-r02-r10.md): judge with dataset-voice prompts; usable strength 0.75-1.0; CFG 5 vs 7 immaterial (E2)
 
 ## History
 

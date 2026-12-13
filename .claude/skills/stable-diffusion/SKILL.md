@@ -35,13 +35,20 @@ ComfyUI for Ideogram 4.
   anchors, and trigger ablations. Length near the training captions' length.
 - Write at least one **full-form showcase prompt**: every field rich and specific, to show what
   the model and the LoRA can do together.
-- Prompts written in the dataset's own register can reveal a style a neutral prompt hides;
-  test both.
+- **Prompt a style LoRA in the dataset's voice.** Keep the subject free, but write the lighting,
+  background and palette in the training captions' recurring words. Avoid words that summon the
+  base model's own look (for a painted style: daylight, overcast, plain or studio backdrop). A
+  neutral prompt can make a well-trained style LoRA look like base. Keep one neutral arm, and
+  compare against base on the same prompt and seed, since the wording moves base too. Once the
+  wording carries the style, the trigger phrase can be optional
+  (`kb/notes/practices/evaluating-runs.md` § Prompt in the dataset's voice).
 
 ## LoRA strength and guidance
 
 - Sweep LoRA strength (e.g. 0.5-2) and guidance across the range the operator actually uses
   before concluding a LoRA is weak; a conditional-only LoRA's visibility scales with guidance.
+- Typical usable band for a style LoRA is strength 0.75-1.0. Above that, subjects dissolve
+  before the style gets better (Ideogram 4, E2).
 
 ## Keep this skill current
 
