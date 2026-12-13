@@ -73,6 +73,18 @@ one long showcase caption (~700 tokens):
 - r02@750 is moderate; @1250 shows fine dot-mosaic sacred geometry; r08@10000 shows teal sacred
   geometry. The earlier 14-prompt neutral set hid all of this.
 
+## Region search (r01, r09, r10 at steps 250-900, ComfyUI, voice prompts) — E2, sampler-judged
+
+- Every checkpoint is moderately stylised with subjects intact. None matches r02@1000's density.
+- **The ornament peaks near step 400 on three seeds and two LRs**: r09 (2e-4) at 400, r10 (1e-4)
+  at 400-450, r01 (1e-4, saves every 250) near 500. It calms to clean halos and rays by 550-800.
+- That **contradicts "the peak tracks cumulative LR"**: that idea puts the 1e-4 peak at twice the
+  step of the 2e-4 one. A peak at a fixed step, independent of LR, fits the no-warmup Adam
+  transient ([peak-then-fade](../../practices/peak-then-fade.md) mechanism 5). Untested: the test
+  is the same recipe with warmup.
+- Strength 0.75 vs 1.0 barely changes these checkpoints (unlike r02@1000), so the LoRA's own
+  effect here is small. Compare against base on the same prompt before choosing one.
+
 ## The dataset's voice (rule adopted for evaluation and use)
 
 Write the subject freely; write the *style fields* the way the training captions do:
@@ -94,3 +106,4 @@ Write the subject freely; write the *style fields* the way the training captions
 
 - 2026-12-12: created from runs r02-r09 and experiment B; r10 launched.
 - 2026-12-12: r10 finished; same-seed rerun not reproducible (E2, measured on the weights).
+- 2026-12-12: region search; the peak near step 400 repeats across seeds and LRs.
