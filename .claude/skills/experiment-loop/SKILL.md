@@ -42,6 +42,12 @@ Everything here serves that: a result only counts once it is judged where it wil
    in doubt), then widen. Trainer-side samples (musubi, kohya) are a rough signal at most.
    Have a sub-agent make contact sheets and a first judgement when there are many images,
    graded E2.
+   **Study design:** one study per experiment question, holding every dimension the question
+   needs: checkpoint × LoRA strength × prompt × seed, with the base model as strength 0 in the
+   same study. Don't split studies by strength or setting; the operator compares by scrubbing
+   axes. Sweep strength widely (0.5 / 0.75 / 1.0 / 1.25 / 1.5) before calling a checkpoint weak or
+   overcooked. When the schedule has meaningful points (the LR minima of a cosine-with-restarts
+   run, the end of a decay), sample those first.
 6. **Report** (format below), then wait for the operator's steer or continue within budget.
 7. **Improve this skill** when the loop taught something (see the last section).
 
