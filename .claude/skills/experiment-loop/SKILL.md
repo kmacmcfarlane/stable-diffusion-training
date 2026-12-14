@@ -70,37 +70,18 @@ copied from the app or the sampler session, never paraphrased or invented: the t
 model name as the app lists it, the study name, and the checkpoint steps. The operator navigates by
 those strings.
 
-## Run and study cards
+## Cards, plans and notes
 
-Show every proposed or running training run and sample study to the operator as a card, in
-chat, in this shape, so they can see at a glance what will run, why, and when it lands. One card
-per training run (or per pair that differs only by seed) and one per study.
-
-**Training card**
-
-| | |
-|---|---|
-| Run | name, number in the budget (e.g. 11 of 12), status (proposed / running / done) |
-| Question | the one thing it answers |
-| Changes vs | the reference run, and the one variable changed |
-| Params | captions/recipe, rank/alpha, optimizer, LR and schedule (warmup, cycles), steps, batch, resolution, seed, save cadence |
-| Expect | the result that confirms the idea, and the one that kills it; evidence grade behind it |
-| Test | the study card that judges it |
-| Time | training estimate and wall-clock finish; VRAM; what shares the GPU |
-| Watch | W&B run name; watcher status |
-
-**Study card**
-
-| | |
-|---|---|
-| Study | exact Training run and Study strings |
-| Question | what the operator decides from it |
-| Axes | checkpoints × strengths × prompts × seeds; settings (CFG, steps, sampler, size) |
-| Size | image count (new vs reused), ETA and wall-clock finish |
-| Look first | the one comparison that answers the question |
-
-Give times as durations plus a clock time in the training host's zone. Update the card, not
-prose, when something changes.
+Formats are in [references/formats.md](references/formats.md). Read it before proposing or reporting a run.
+- **Cards in chat:** a training card or study card for every proposed or running run and study.
+  It has labelled lines (question, reference, confirms/kills, basis, test, duration, watch), then a
+  params table in the fixed order. Bold marks what the run is about; `was …` marks what changed.
+- **Plans:** experiments are proposed as a plan with a budget table (training runs, sampling
+  images, reserve, window, not covered). The operator's go approves that plan's budget and
+  nothing beyond. Sampling is part of the budget.
+- **Notes:** one note per plan, run and study in `.run-notes/` (its own git repo, private). The
+  card is frozen there as the Overview. Results and the operator's verbatim feedback are added
+  as they come.
 
 ## Pitfalls we have hit
 
@@ -122,8 +103,9 @@ prose, when something changes.
 ## Where things are kept
 
 - Settled knowledge and graded findings: `kb/` (charter `kb/KB.md`).
-- Working notes, run logs, sample sheets and ratings (touch the dataset, so private): the
-  sidecar `.claude-sandbox/research/<spike>/`.
+- Plans, run notes and study notes: `.run-notes/` (private, its own git repo; formats in
+  `references/formats.md`).
+- Older working notes, sample sheets and ratings: the sidecar `.claude-sandbox/research/<spike>/`.
 - How we work: this skill and `CLAUDE.md`. Not the global memory tool.
 
 ## Improving this skill

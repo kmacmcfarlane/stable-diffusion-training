@@ -1,0 +1,218 @@
+# Formats: cards, plans and notes
+
+How experiments are shown to the operator in chat (cards), agreed (plans), and recorded (notes).
+Free prose is always allowed: before tables, in Notes cells, after tables. The formats carry the
+minimum; insight and context go around them.
+
+## The store
+
+Notes live in `.run-notes/` at the main checkout (`$CLAUDE_SANDBOX_PROJECT_DIR/.run-notes`, not a
+worktree path). It is git-ignored by this public repo and is **its own git repo**: commit there
+after each change (`git -C .run-notes add -A && git -C .run-notes commit -m "..."`). It may describe
+private data, so nothing in it is copied into checked-in files; generalisable lessons go to `kb/`.
+
+```
+.run-notes/
+  INDEX.md                    generated from front matter (scripts/run_notes_index.py)
+  plans/<YYYY-MM-DD>-<slug>.md
+  <model>/
+    NOTES.md                  cross-cutting facts (pipeline, prompt files, viewer names)
+    runs/<run>.md
+    studies/<study>.md
+```
+
+## Shared vocabulary
+
+- **Status** (plans, runs, studies): `proposed → approved → running → trained → sampled → reviewed`,
+  or `failed` / `abandoned` at any point. Studies use `running` for rendering and `sampled` for
+  viewable. A run is `sampled` when all its listed studies are viewable, and `reviewed` once the
+  operator has looked. A plan is `reviewed` when all of its runs are.
+- **Grade:** `E2` = agent's or sampler session's judgement; `E1` = verified by the operator
+  (`kb/KB.md` § Evidence grades).
+- **Basis:** on a card, what the proposal rests on (our runs, the operator's practice, outside
+  reports, theory). Not the same thing as a grade.
+- **Recipe:** a label shared by runs that differ only by seed (reseeds of one configuration), so
+  results can be grouped across seeds. Example: `phrase-cos4-2e-4`.
+- **Fixed param order, training:** LR (peak) → schedule (cycles, min LR) → warm-up → steps / epochs →
+  captions → timestep sampling → caption dropout → resolution → batch (effective) → optimizer →
+  rank / alpha → seed → save cadence → footer.
+- **Fixed param order, studies:** runs → checkpoints → strength → prompts → seeds →
+  template / preset → CFG → size.
+- **Focus:** bold the param names the run or study is about. Notes on a changed row start
+  `was <old>`. The order never changes per run.
+- **Footer:** one line, "Unchanged from <ref>: …", for settings equal to the reference and
+  rarely changed (target modules, precision, grad clip, model file, trainer commit). A footer
+  setting the run is about moves into the table.
+
+## Training card (chat; frozen as a run note's Overview)
+
+Reseeds of one recipe share one card in chat (`Seed | 7 / 42 | r11 / r12`); each gets its own note.
+
+```markdown
+**Training card — `r11-phrase1-cos4-lr2e-4-seed7` (+ `r12-…-seed42`) · runs 1-2 of 2 in plan `2026-12-13-cosine-minima` · proposed**
+
+- **Question:** do checkpoints at the LR minima of a 4-cycle cosine land the target on purpose rather than by luck?
+- **Reference:** `r09-phrase1-lr2e-4-seed7` (best light checkpoint, step 400)
+- **Confirms:** minima strengthen steadily; r11 ≈ r12 at each minimum. **Kills:** minima plain, or seeds differ as before.
+- **Basis:** the operator's past practice + general theory; nothing style-specific published.
+- **Test:** study `i4-e6-cosine-minima`; look first: showcase at 1.0, r11 vs r12 at each minimum.
+- **Duration (alone):** ~50 min each; ~25 GB VRAM. Timeline in the plan.
+- **Watch:** W&B `<project>/<run>`; startup + finish watchers.
+
+| Param | Value | Notes |
+|---|---|---|
+| LR (peak) | 2e-4 | averages 1e-4 over a cycle |
+| **Schedule** | cosine with restarts, 4 cycles, min 0 | was constant |
+| **Warm-up** | 50 steps | was 0 |
+| Steps / epochs | 1600 / 7.1 | was 1500; LR minima 400/800/1200/1600 |
+| Captions | phrase, v3.2, 225 img | |
+| Timestep sampling | trainer default | |
+| Caption dropout | 0 | |
+| Resolution | 1024 | |
+| Batch (effective) | 1 | |
+| Optimizer | AdamW 8-bit | |
+| Rank / alpha | 32 / 32 | |
+| **Seed** | 7 / 42 | r11 / r12; reruns don't reproduce |
+| Save cadence | every 50 | |
+
+Unchanged from r09: all linear targets, bf16, grad clip 1.0, model file, trainer commit.
+```
+
+## Study card
+
+```markdown
+**Study card — `i4-e6-cosine-minima` · plan `2026-12-13-cosine-minima` · proposed**
+
+- **Question:** which minimum is nearest the target, and do the seeds agree?
+- **Look first:** showcase at strength 1.0, r11 vs r12 at each minimum.
+- **Stages:** 1 canary (showcase + portrait @1.0, seed 420, each minimum as it lands; 8 images, part of the grid);
+  2 full grid after training; 3 reserve (extra checkpoints or strengths if stage 2 is unclear).
+- **Size:** 2 runs × 4 checkpoints × 4 strengths × 4 prompts × 2 seeds = 256 new + 8 base (reused) → ~1 h 45 at ~150/h.
+
+| Param | Value | Notes |
+|---|---|---|
+| **Runs** | r11 / r12 | exact viewer strings in the study note |
+| **Checkpoints** | 400 / 800 / 1200 / 1600 | LR minima |
+| **LoRA strength** | 0 / 0.5 / 0.75 / 1.0 / 1.25 | 0 = base |
+| Prompts | showcase + 3 voice | prompt file in the study note |
+| Seeds | 420 / 42069 | |
+| Template / preset | default, 20 steps, euler | |
+| CFG | 7 → 3 from 70% | |
+| Size | 1456² | |
+```
+
+## Plan (`plans/<date>-<slug>.md`); the operator's go approves its budget
+
+```markdown
+---
+plan: 2026-12-13-cosine-minima
+status: proposed
+approved: null            # "2026-12-13: <operator's words, verbatim>"
+runs: [r11-phrase1-cos4-lr2e-4-seed7, r12-phrase1-cos4-lr2e-4-seed42]
+studies: [i4-e6-cosine-minima]
+---
+# Plan: <title>
+
+**Goal.** (prose)
+
+**Where we are.** (prose; links to run and study notes)
+
+**Experiments.** (training cards, study cards)
+
+**Timeline.** train r11 22:15-23:05 → train r12 23:05-23:55 → study 23:55-01:40 → reviewable ~01:40 (host time).
+
+**Budget**
+
+| Item | Approved | Spent |
+|---|---|---|
+| Training runs | 2 (~1 h 40 GPU) | 0 |
+| Sampling, fixed | 264 images (~1 h 45) | 0 |
+| Sampling, reserve | 100 images (~40 min) | 0 |
+| Window | ends ~02:30 host time | |
+| Not covered | <what needs a new ask> | |
+
+Re-ask when: exceeding the reserve, adding a training run, changing the question, or overrunning
+the window. Reserve use is logged in the study note.
+
+**Decision points.** if X → Y; if Z → stop and ask.
+
+**Out of scope.** …
+```
+
+## Run note (`<model>/runs/<run>.md`)
+
+Add each body section only when it has content. Front-matter keys follow the fixed param order.
+
+```markdown
+---
+run: r11-phrase1-cos4-lr2e-4-seed7     # immutable id = W&B name = LoRA folder
+model: ideogram4
+plan: 2026-12-13-cosine-minima
+status: proposed
+ref: r09-phrase1-lr2e-4-seed7
+recipe: phrase-cos4-2e-4
+changes: {sched: "constant -> cosine 4 cycles", warmup: "0 -> 50", steps: "1500 -> 1600"}
+lr: "2e-4"
+sched: cosine_with_restarts
+cycles: 4
+min_lr: 0
+warmup: 50
+steps: 1600
+captions: phrase-v3.2
+timesteps: default
+cap_drop: 0
+res: 1024
+batch: 1
+optimizer: adamw8bit
+rank: "32/32"
+seed: 7
+save_every: 50
+studies: [i4-e6-cosine-minima]
+best: []              # [{step: 1200, strength: 0.75}]
+verdict: null         # operator's one line
+grade: null           # E2 | E1
+verdict_date: null
+planned: 2026-12-13
+started: null
+ended: null
+wandb: <project>/<run>
+---
+# r11-phrase1-cos4-lr2e-4-seed7
+
+**TLDR**
+- **Changing:** …
+- **Why:** …
+- **Expect:** …
+- **Result:** (when known)
+
+## Conclusions and verdict
+## Operator feedback        (dated, verbatim, E1)
+## Overview                 (training card as approved; frozen; "Corrected, see Log <date>" if the run deviated)
+## Config and log           (exact command, trainer commit, start/end, s/it, peak VRAM, incidents)
+## Results                  (per study: link + this run's one-line outcome; measurements)
+## Todo
+```
+
+## Study note (`<model>/studies/<study>.md`)
+
+```markdown
+---
+study: i4-e6-cosine-minima
+plan: 2026-12-13-cosine-minima
+status: proposed
+runs: [r11-phrase1-cos4-lr2e-4-seed7, r12-phrase1-cos4-lr2e-4-seed42]
+viewer_runs: ["ideogram4_<run>_<run>", …]     # exact strings from the sampler
+prompts: <prompt file>
+template: <template>
+images: {planned: 264, new: 0, reused: 0, reserve_used: 0}
+verdict: null
+grade: null
+verdict_date: null
+---
+# i4-e6-cosine-minima
+**TLDR** (looking at / why / expect / result)
+## Findings                 (cross-run comparisons)
+## Operator feedback
+## Overview                 (study card as approved)
+## Log                      (queue order, reserve use, failures)
+```

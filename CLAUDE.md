@@ -13,7 +13,8 @@ does not hold training data, model weights, caches or outputs.
 | Bulk storage (text/latent caches, checkpoints) | lucy's `ai-main` pool (~7 TB free) |
 | Inference | ComfyUI on lucy. Real sample grids come from the `kmacmcfarlane/checkpoint-sampler` repo (sample hypercube); trainer-side sampling is for quick checks only |
 | Knowledge base (checked in) | `kb/`: what worked and failed in training runs, by model, practice and dated experiment. Start at `kb/INDEX.md`; charter and rules in `kb/KB.md` |
-| Working research and experiment notes | `.claude-sandbox/research/<spike>/`: the sidecar repo, not this one |
+| Plans, run notes, study notes | `.run-notes/` at the main checkout: git-ignored here, its own git repo, private. Formats in `.claude/skills/experiment-loop/references/formats.md`; index via `scripts/run_notes_index.py` |
+| Older research and experiment notes | `.claude-sandbox/research/<spike>/`: the sidecar repo, not this one |
 | Work items | `.work-items/` (`wi` CLI, work-items skill) |
 
 ## Layout
@@ -71,7 +72,7 @@ Settled facts that are easy to get wrong:
   to evolve toward the repo's aim.
 - **Durable context lives in the repo, not in the global memory tool:** how we work goes in
   this file or the `experiment-loop` skill, settled knowledge and graded findings in `kb/`,
-  private working notes in the sidecar. The memory tool is global to every project, is not
+  plans and run/study notes in `.run-notes/`, private working notes in the sidecar. The memory tool is global to every project, is not
   organised around this problem and accumulates clutter; do not use it for this repo.
 
 ## Skills: general vs the operator's own

@@ -11,3 +11,5 @@ CLAUDE.local.md
 Thumbs.db
 *.swp
 *~
+/.work-items/
+/.run-notes/
