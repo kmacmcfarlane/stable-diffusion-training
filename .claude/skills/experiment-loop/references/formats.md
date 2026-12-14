@@ -32,7 +32,9 @@ private data, so nothing in it is copied into checked-in files; generalisable le
 - **Basis:** on a card, what the proposal rests on (our runs, the operator's practice, outside
   reports, theory). Not the same thing as a grade.
 - **Recipe:** a label shared by runs that differ only by seed (reseeds of one configuration), so
-  results can be grouped across seeds. Example: `phrase-cos4-2e-4`.
+  results can be grouped across seeds. Example: `phrase-cos4-2e-4`. Under a constant LR, total
+  steps and save cadence don't change the trajectory, so constant-LR runs that differ only in
+  length, saves or seed share a recipe; with any decaying schedule, length is part of the recipe.
 - **Fixed param order, training:** LR (peak) → schedule (cycles, min LR) → warm-up → steps / epochs →
   captions → timestep sampling → caption dropout → resolution → batch (effective) → optimizer →
   rank / alpha → seed → save cadence → footer.
