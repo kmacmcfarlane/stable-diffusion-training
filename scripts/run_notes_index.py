@@ -50,7 +50,7 @@ def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".run-notes")
     plans, runs, studies, bad = [], [], [], []
     for p in sorted(root.rglob("*.md")):
-        if p.name in ("INDEX.md", "NOTES.md", "README.md"):
+        if p.name in ("INDEX.md", "NOTES.md", "README.md") or "drafts" in p.relative_to(root).parts:
             continue
         fm = front_matter(p)
         if fm is None or "_error" in fm:
