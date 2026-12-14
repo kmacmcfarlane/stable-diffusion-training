@@ -31,10 +31,11 @@ private data, so nothing in it is copied into checked-in files; generalisable le
   (`kb/KB.md` § Evidence grades).
 - **Basis:** on a card, what the proposal rests on (our runs, the operator's practice, outside
   reports, theory). Not the same thing as a grade.
-- **Recipe:** a label shared by runs that differ only by seed (reseeds of one configuration), so
-  results can be grouped across seeds. Example: `phrase-cos4-2e-4`. Under a constant LR, total
-  steps and save cadence don't change the trajectory, so constant-LR runs that differ only in
-  length, saves or seed share a recipe; with any decaying schedule, length is part of the recipe.
+- **Config:** a named training config: every training setting except the dataset and the seed,
+  so it can be reused on another dataset. Example: `phrase-cos4-2e-4`. Runs with the same config
+  and dataset that differ only by seed are **replicates**. Under a constant LR, total steps and save
+  cadence don't change the trajectory, so constant-LR runs that differ only in length or saves
+  share a config; with any decaying schedule, length is part of the config.
 - **Fixed param order, training:** LR (peak) → schedule (cycles, min LR) → warm-up → steps / epochs →
   captions → timestep sampling → caption dropout → resolution → batch (effective) → optimizer →
   rank / alpha → seed → save cadence → footer.
@@ -48,7 +49,7 @@ private data, so nothing in it is copied into checked-in files; generalisable le
 
 ## Training card (chat; frozen as a run note's Overview)
 
-Reseeds of one recipe share one card in chat (`Seed | 7 / 42 | r11 / r12`); each gets its own note.
+Replicates (same config, different seed) share one card in chat (`Seed | 7 / 42 | r11 / r12`); each gets its own note.
 
 ```markdown
 **Training card — `r11-phrase1-cos4-lr2e-4-seed7` (+ `r12-…-seed42`) · runs 1-2 of 2 in plan `2026-12-13-cosine-minima` · proposed**
@@ -152,7 +153,7 @@ model: ideogram4
 plan: 2026-12-13-cosine-minima
 status: proposed
 ref: r09-phrase1-lr2e-4-seed7
-recipe: phrase-cos4-2e-4
+config: phrase-cos4-2e-4
 changes: {sched: "constant -> cosine 4 cycles", warmup: "0 -> 50", steps: "1500 -> 1600"}
 lr: "2e-4"
 sched: cosine_with_restarts
