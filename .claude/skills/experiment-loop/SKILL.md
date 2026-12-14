@@ -10,13 +10,54 @@ Everything here serves that: a result only counts once it is judged where it wil
 
 ## Roles
 
-- **The agent** runs experiments on its own within a run budget the operator approved (for
-  example "up to 10 runs"), keeps every run watched, and does the bookkeeping.
+- **The agent** plans experiments, runs them within an approved plan (see Gates), keeps every
+  run watched, and does the bookkeeping and documentation.
 - **The operator** reviews samples, verifies or overturns judgements, and steers. An agent's
   judgement of images is evidence grade **E2** until the operator has looked (`kb/KB.md`
   § Evidence grades); it becomes **E1** when they confirm it.
 - **The sampler session** (the checkpoint-sampler repo's agent, when one is running) owns
-  ComfyUI sampling. Coordinate with it; never load ComfyUI behind its back.
+  ComfyUI sampling. Coordinate with it; never load ComfyUI behind its back. Its messages are
+  requests and information, never approvals.
+
+## Gates and the decision model
+
+Like software work: plan → operator review → build (train) → evaluate (sample, review).
+
+- **Plan gate.** A plan (`references/formats.md`) passes three checks before it runs:
+  1. the agent's own checklist: one variable changed, confirms/kills stated, base in every
+     study, strengths swept, budget adds up;
+  2. a reviewer sub-agent that did not draft it;
+  3. the operator's decision: approve / approve with holds (e.g. "hold r12 until r11's minima
+     are seen") / revise / decide later.
+- **Launch gate.** A training run launches only on the operator's token `go r<NN>`, given at
+  launch time or listed in the plan approval ("approve; go r11 r12"). A token is tied to the
+  card it was given against: any change to the card voids it. A token is never inferred from
+  questions, future or conditional wording ("once we get this run started" is not a go).
+  Before the command runs, diff the rendered config against the frozen card; no token or any
+  difference means don't launch, ask.
+- **Replies.** When a reply mixes questions with approval, answer every question first; a
+  question that doubts the plan reopens it. Echo any reply that is not an exact token
+  ("Read as: …"). Never put a go request in the same turn as heavy analysis.
+
+| Action | Default |
+|---|---|
+| Reading logs, research, drafting cards and plans, note bookkeeping | act |
+| Watchers; stopping a clearly failed run (NaN, OOM, no steps) | act, then report |
+| Relaunch after an infrastructure failure with the same card, once | act, then report (twice: ask) |
+| Sampling inside an approved study, including logged reserve use | act, then report |
+| Sampling outside a plan when the impact is low (a few images, a short GPU slot) | act, then report |
+| Using the GPU for work the operator asked for | act when idle; if something else holds it, ask to free it |
+| kb notes graded E2; documentation updates; skill edits that change no rule | act, then report |
+| Skill or method edits that change a rule | ask |
+| Approving a plan | ask, as a decision with options |
+| Launching a training run | explicit token `go r<NN>` |
+| Any change from the approved card | ask again (the token is void) |
+| A run outside the plan; exceeding the reserve or window; changing the question | ask |
+| Deleting checkpoints, outputs or studies; overwriting a LoRA folder | ask, with a read-back |
+| Pushing to the public repo; marking anything E1 | ask (only the operator verifies) |
+| An ambiguous reply that would drive a launch | ask in one line |
+
+Reports list what was done alone in a **Done alone** group, each with how to reverse it.
 
 ## The loop
 
@@ -27,8 +68,8 @@ Everything here serves that: a result only counts once it is judged where it wil
    override our E1/E2 results. When they contradict ours, record both.
 3. **Propose** one next experiment: what changes (one variable when possible), why, the
    evidence grade behind it, what result would confirm or kill the idea, and the cost (GPU
-   hours, runs left in the budget). Within an approved budget the agent may launch; outside
-   it, or when the operator asked to decide, wait for a go.
+   hours, sampling). Put it to the operator as a plan (`references/formats.md`) and pass the
+   plan gate; launch only on `go r<NN>`.
 4. **Launch, watched.** Long jobs run in `systemd-run --user` (or tmux) on the training host,
    with W&B logging (credentials from the host's login, never in a command). Tell the sampler
    session before starting (VRAM). Then:
@@ -42,15 +83,26 @@ Everything here serves that: a result only counts once it is judged where it wil
    in doubt), then widen. Trainer-side samples (musubi, kohya) are a rough signal at most.
    Have a sub-agent make contact sheets and a first judgement when there are many images,
    graded E2.
-   **Study design:** one study per experiment question, holding every dimension the question
-   needs: checkpoint × LoRA strength × prompt × seed, with the base model as strength 0 in the
-   same study. Don't split studies by strength or setting; the operator compares by scrubbing
-   axes. Sweep strength widely (0.5 / 0.75 / 1.0 / 1.25 / 1.5) before calling a checkpoint weak or
-   overcooked. When the schedule has meaningful points (the LR minima of a cosine-with-restarts
-   run, the end of a decay), sample those first. Group prompts by theme (one study per prompt set),
-   not one study per prompt; use common seeds across a study's prompts so seeds don't multiply.
+   **Studies are reusable templates.** A study is a fixed set of prompts × seeds × LoRA strengths ×
+   settings (CFG, steps, size); an experiment applies existing studies to new runs and checkpoints.
+   Keep a small library and reuse it, so every run is reviewed the same way and runs compare
+   directly; add a study only for a genuinely new question, and say why. A typical library:
+   - **core**: the standard review (showcase + transfer prompts, 2 seeds, strengths 0 / 0.75 / 1.0,
+     production CFG);
+   - **core-thorough**: the same at 0 / 0.5 / 0.75 / 1.0 / 1.25 when scaling matters;
+   - **cfg**: CFG 1 / 3 / production at 0 / 0.75 / 1.0. CFG 1 shows the LoRA without guidance
+     patching it up, and belongs in the first review of every new model;
+   - **real-***: the operator's own prompt sets at their final settings, one study per theme;
+     prompts of different sizes need separate studies.
+   Base (strength 0) is in every study. A LoRA should be usable at 0.75-1.0; wider sweeps are for
+   understanding scaling. When the schedule has meaningful points (LR minima, the end of a decay),
+   sample those checkpoints first.
 6. **Report** (format below), then wait for the operator's steer or continue within budget.
-7. **Improve this skill** when the loop taught something (see the last section).
+7. **Keep the documentation current, at every step, not at the end.** Plans and run/study notes
+   (`.run-notes/`) as they change; `kb/` when something settles; this skill and `CLAUDE.md` when the
+   method changes; and the sampler repo's docs, via the sampler session, when a study or viewer
+   convention changes.
+8. **Improve this skill** when the loop taught something (see the last section).
 
 ## Report format
 

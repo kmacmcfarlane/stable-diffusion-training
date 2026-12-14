@@ -111,6 +111,7 @@ Unchanged from r09: all linear targets, bf16, grad clip 1.0, model file, trainer
 plan: 2026-12-13-cosine-minima
 status: proposed
 approved: null            # "2026-12-13: <operator's words, verbatim>"
+go: {}                    # per-run launch tokens, verbatim: {r11: "2026-12-14 09:10 'go r11'"}
 runs: [r11-phrase1-cos4-lr2e-4-seed7, r12-phrase1-cos4-lr2e-4-seed42]
 studies: [i4-e6-cosine-minima]
 ---
@@ -179,6 +180,7 @@ planned: 2026-12-13
 started: null
 ended: null
 wandb: <project>/<run>
+launched_on: null      # the token, verbatim, and the card version it was given against
 ---
 # r11-phrase1-cos4-lr2e-4-seed7
 

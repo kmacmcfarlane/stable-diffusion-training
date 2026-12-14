@@ -57,14 +57,20 @@ Settled facts that are easy to get wrong:
 
 - **Aim:** LoRAs that look right in the operator's own ComfyUI pipeline. Judge results there
   (via the checkpoint-sampler session); trainer-side samples are a rough signal at most.
-- **Roles:** the agent runs experiments autonomously within a run budget the operator approved,
-  keeps every run watched (eager startup check, then a finish watcher) and logged to the
+- **Roles:** the agent plans experiments and runs them within a plan the operator approved
+  (a training run launches only on the operator's `go r<NN>`; decision model in the
+  `experiment-loop` skill § Gates), keeps every run watched (eager startup check, then a finish watcher) and logged to the
   operator's self-hosted W&B; the operator reviews and steers. Agent-judged results stay
   evidence grade E2 until the operator verifies them (`kb/KB.md` § Evidence grades).
 - **Loop:** finding → web research on it (research skill, landing in `kb/`) → a graded proposal
   → watched run → decision-first ComfyUI review → report. The procedure, commands and report
   template are in the `experiment-loop` skill (`.claude/skills/experiment-loop/SKILL.md`): read
   it before planning, launching or reporting a run.
+- **Studies are reusable templates** (prompts × seeds × strengths × settings, base included)
+  applied to new runs and checkpoints; keep a small library instead of a new study per question
+  (`experiment-loop` skill, step 5).
+- **Keep documentation current as you go:** plans and run/study notes in `.run-notes/`, `kb/`,
+  this file and the skills, and the sampler repo's docs (via its session) when a convention changes.
 - **Reports** always end with how the operator can review (where to look, what to look at
   first, what it answers) and how to steer (a reply format, which session needs a go).
 - **Improve the method:** when a run or the operator's feedback shows a better way of working,
