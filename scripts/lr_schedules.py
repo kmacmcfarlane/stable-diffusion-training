@@ -1,0 +1,61 @@
+"""Custom LR schedules for musubi-tuner (`--lr_scheduler_type lr_schedules.<Class>`).
+
+musubi's built-in `cosine_with_restarts` (transformers' hard restarts) always decays to 0 and has
+no floor, and `cosine_with_min_lr` has a floor but no restarts. This module adds both together.
+
+Use (the module must be importable, e.g. PYTHONPATH pointing at its directory):
+
+  --lr_scheduler_type lr_schedules.CosineRestartsWarmupMinLR
+  --lr_scheduler_args warmup_steps=50 total_steps=1650 num_cycles=4 min_lr_ratio=0.01
+
+Semantics match transformers' get_cosine_with_hard_restarts_schedule_with_warmup (linear warm-up,
+then `num_cycles` equal cosine cycles over the remaining steps), except each cycle decays to
+`min_lr_ratio` x peak instead of 0. musubi steps the scheduler after each optimizer step, so the
+checkpoint saved at step N was trained up to the multiplier at index N-1 (the cycle minimum when N
+is a cycle end).
+"""
+from __future__ import annotations
+
+import math
+
+from torch.optim.lr_scheduler import LambdaLR
+
+
+def cosine_restarts_warmup_min_lr(step: int, warmup_steps: int, total_steps: int, num_cycles: int,
+                                  min_lr_ratio: float) -> float:
+    """LR multiplier at scheduler index `step`."""
+    if step < warmup_steps:
+        return float(step) / float(max(1, warmup_steps))
+    progress = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
+    if progress >= 1.0:
+        return min_lr_ratio
+    phase = (float(num_cycles) * progress) % 1.0
+    return min_lr_ratio + (1.0 - min_lr_ratio) * 0.5 * (1.0 + math.cos(math.pi * phase))
+
+
+class CosineRestartsWarmupMinLR(LambdaLR):
+    def __init__(self, optimizer, warmup_steps: int, total_steps: int, num_cycles: int,
+                 min_lr_ratio: float = 0.01, last_epoch: int = -1):
+        for name, v in (("warmup_steps", warmup_steps), ("total_steps", total_steps), ("num_cycles", num_cycles)):
+            if not isinstance(v, int) or v < 0:
+                raise ValueError(f"{name} must be a non-negative int, got {v!r}")
+        if total_steps <= warmup_steps or num_cycles < 1:
+            raise ValueError("need total_steps > warmup_steps and num_cycles >= 1")
+        if not 0.0 <= float(min_lr_ratio) < 1.0:
+            raise ValueError(f"min_lr_ratio must be in [0, 1), got {min_lr_ratio!r}")
+        self.params = dict(warmup_steps=warmup_steps, total_steps=total_steps, num_cycles=num_cycles,
+                           min_lr_ratio=float(min_lr_ratio))
+        super().__init__(optimizer, lambda s: cosine_restarts_warmup_min_lr(s, **self.params), last_epoch)
+
+
+if __name__ == "__main__":  # self-check: python3 lr_schedules.py
+    p = dict(warmup_steps=50, total_steps=1650, num_cycles=4, min_lr_ratio=0.01)
+    f = lambda s: cosine_restarts_warmup_min_lr(s, **p)  # noqa: E731
+    assert f(0) == 0.0 and abs(f(50) - 1.0) < 1e-9
+    for end in (450, 850, 1250, 1650):  # index end-1 is the near-minimum update behind the save at `end`
+        assert f(end - 1) < 0.0105, (end, f(end - 1))
+        assert f(end - 1) >= 0.01
+    for start in (450, 850, 1250):  # restart back to peak
+        assert abs(f(start) - 1.0) < 1e-9, (start, f(start))
+    mean = sum(f(s) for s in range(1650)) / 1650
+    print(f"ok; minima {[round(f(e - 1), 5) for e in (450, 850, 1250, 1650)]}; mean multiplier {mean:.4f}")
