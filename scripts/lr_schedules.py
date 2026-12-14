@@ -18,7 +18,10 @@ from __future__ import annotations
 
 import math
 
-from torch.optim.lr_scheduler import LambdaLR
+try:  # the pure function needs no torch; the scheduler class does
+    from torch.optim.lr_scheduler import LambdaLR
+except ImportError:  # pragma: no cover - exercised where torch is absent
+    LambdaLR = None
 
 
 def cosine_restarts_warmup_min_lr(step: int, warmup_steps: int, total_steps: int, num_cycles: int,
@@ -33,7 +36,7 @@ def cosine_restarts_warmup_min_lr(step: int, warmup_steps: int, total_steps: int
     return min_lr_ratio + (1.0 - min_lr_ratio) * 0.5 * (1.0 + math.cos(math.pi * phase))
 
 
-class CosineRestartsWarmupMinLR(LambdaLR):
+class CosineRestartsWarmupMinLR(LambdaLR if LambdaLR is not None else object):  # type: ignore[misc]
     def __init__(self, optimizer, warmup_steps: int, total_steps: int, num_cycles: int,
                  min_lr_ratio: float = 0.01, last_epoch: int = -1):
         for name, v in (("warmup_steps", warmup_steps), ("total_steps", total_steps), ("num_cycles", num_cycles)):
@@ -41,6 +44,8 @@ class CosineRestartsWarmupMinLR(LambdaLR):
                 raise ValueError(f"{name} must be a non-negative int, got {v!r}")
         if total_steps <= warmup_steps or num_cycles < 1:
             raise ValueError("need total_steps > warmup_steps and num_cycles >= 1")
+        if LambdaLR is None:
+            raise ImportError("torch is required for CosineRestartsWarmupMinLR")
         if not 0.0 <= float(min_lr_ratio) < 1.0:
             raise ValueError(f"min_lr_ratio must be in [0, 1), got {min_lr_ratio!r}")
         self.params = dict(warmup_steps=warmup_steps, total_steps=total_steps, num_cycles=num_cycles,
