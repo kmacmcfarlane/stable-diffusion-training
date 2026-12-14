@@ -147,6 +147,8 @@ Formats are in [references/formats.md](references/formats.md). Read it before pr
   implementation before trusting its images (text-encoder taps, first sigma, latent decode).
 - A watcher that reads a log shared across attempts reports old failures: one log per attempt.
 - A launch script that marks a run done even when training failed: fail loudly.
+- A queued `systemd-run --user` unit runs in the user's home directory: relative paths in a queued
+  command silently fail. Pass `--working-directory` (or absolute paths) and watch the queued unit too.
 - Evaluation prompts in a neutral voice hid a learned style and produced a wrong "style fades"
   conclusion. Evaluate a style LoRA with prompts in the dataset's voice, plus one neutral arm,
   against base on the same prompt, and sweep strength before calling it weak (`stable-diffusion`
