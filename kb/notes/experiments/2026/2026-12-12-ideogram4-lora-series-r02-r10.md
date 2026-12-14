@@ -85,6 +85,13 @@ one long showcase caption (~700 tokens):
 - Strength 0.75 vs 1.0 barely changes these checkpoints (unlike r02@1000), so the LoRA's own
   effect here is small. Compare against base on the same prompt before choosing one.
 
+## Verified by the operator (E1, 2026-12-13)
+
+- **Usable:** r02@1000 at strength 0.75 ("definitely usable, quite strong"), and r09@400 at
+  0.5-1.25 ("good too"). r02@1000 at 1.0 is a bit too far; r10 (1e-4) is clean but weaker.
+- A strength sweep (0 to 1.5 in one study) was what showed both: a light checkpoint can be pushed
+  to 1.25, and a strong one pulled back to 0.5-0.75.
+
 ## The dataset's voice (rule adopted for evaluation and use)
 
 Write the subject freely; write the *style fields* the way the training captions do:
@@ -107,3 +114,4 @@ Write the subject freely; write the *style fields* the way the training captions
 - 2026-12-12: created from runs r02-r09 and experiment B; r10 launched.
 - 2026-12-12: r10 finished; same-seed rerun not reproducible (E2, measured on the weights).
 - 2026-12-12: region search; the peak near step 400 repeats across seeds and LRs.
+- 2026-12-13: operator verified two usable checkpoints (E1).
