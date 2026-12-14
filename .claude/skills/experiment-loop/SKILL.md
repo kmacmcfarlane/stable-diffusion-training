@@ -85,8 +85,9 @@ Formats are in [references/formats.md](references/formats.md). Read it before pr
 
 ## Pitfalls we have hit
 
-- Launching on an inferred go. Future or conditional phrasing ("once we get this run started")
-  is not approval. Launch only on an explicit approval of the plan; when unsure, ask in one line.
+- Launching on an inferred go: questions or future phrasing are not approval. A training run
+  launches only on the operator's `go r<NN>` (operator rule, 2026-12-13); the wider decision
+  model is pending the operator's decision.
 - Judging on a pipeline the operator does not use: decisions made on trainer-side samples had
   to be redone in ComfyUI.
 - Pipeline divergence: check a new inference path against the model's reference
