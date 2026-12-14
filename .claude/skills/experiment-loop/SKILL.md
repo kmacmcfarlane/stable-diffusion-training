@@ -94,7 +94,8 @@ Reports list what was done alone in a **Done alone** group, each with how to rev
      patching it up, and belongs in the first review of every new model;
    - **real-***: the operator's own prompt sets at their final settings, one study per theme;
      prompts of different sizes need separate studies.
-   Base (strength 0) is in every study. A LoRA should be usable at 0.75-1.0; wider sweeps are for
+   The base model is in every study: as the sampler's per-run `base` checkpoint where it has one,
+   otherwise as strength 0. A LoRA should be usable at 0.75-1.0; wider sweeps are for
    understanding scaling. When the schedule has meaningful points (LR minima, the end of a decay),
    sample those checkpoints first.
 6. **Report** (format below), then wait for the operator's steer or continue within budget.
