@@ -47,7 +47,8 @@ Everything here serves that: a result only counts once it is judged where it wil
    same study. Don't split studies by strength or setting; the operator compares by scrubbing
    axes. Sweep strength widely (0.5 / 0.75 / 1.0 / 1.25 / 1.5) before calling a checkpoint weak or
    overcooked. When the schedule has meaningful points (the LR minima of a cosine-with-restarts
-   run, the end of a decay), sample those first.
+   run, the end of a decay), sample those first. Group prompts by theme (one study per prompt set),
+   not one study per prompt; use common seeds across a study's prompts so seeds don't multiply.
 6. **Report** (format below), then wait for the operator's steer or continue within budget.
 7. **Improve this skill** when the loop taught something (see the last section).
 
