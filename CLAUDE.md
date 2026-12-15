@@ -14,6 +14,8 @@ does not hold training data, model weights, caches or outputs.
 | Inference | ComfyUI on lucy. Real sample grids come from the `kmacmcfarlane/checkpoint-sampler` repo (sample hypercube); trainer-side sampling is for quick checks only |
 | Knowledge base (checked in) | `kb/`: what worked and failed in training runs, by model, practice and dated experiment. Start at `kb/INDEX.md`; charter and rules in `kb/KB.md` |
 | Plans, run notes, study notes | `.run-notes/` at the main checkout: git-ignored here, its own git repo, private. Formats in `.claude/skills/experiment-loop/references/formats.md`; index via `scripts/run_notes_index.py` |
+| Shipped LoRAs (with usage notes) | lucy: `~/ai/models/stable-diffusion/Lora/ideogram4/` (v0.3 = current keeper) |
+| Training checkpoints / sampler renders | lucy: `~/ai/models-training/stable-diffusion/Lora/ideogram4/<run>/`; `~/ai/outputs/stable-diffusion/checkpoint-sampler/<training run>/<study>/` |
 | Older research and experiment notes | `.claude-sandbox/research/<spike>/`: the sidecar repo, not this one |
 | Work items | `.work-items/` (`wi` CLI, work-items skill) |
 
@@ -52,6 +54,9 @@ Settled facts that are easy to get wrong:
 - The DiT is FP8 only. musubi LoRAs touch the conditional DiT only and are applied as
   forward hooks (ComfyUI merges them, so results can differ).
 - Ideogram 4 weights carry a non-commercial license.
+
+Current best Ideogram 4 style-LoRA recipe and why: `kb/notes/experiments/2026/2026-12-15-ideogram4-lora-series-r11-r15.md`.
+Ideogram 4.6 Dev (next base; trainers, editing): `kb/notes/models/ideogram-4-6.md`.
 
 ## Working agreement
 
