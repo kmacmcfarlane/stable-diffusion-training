@@ -58,6 +58,17 @@ Settled facts that are easy to get wrong:
 Current best Ideogram 4 style-LoRA recipe and why: `kb/notes/experiments/2026/2026-12-15-ideogram4-lora-series-r11-r15.md`.
 Ideogram 4.6 Dev (next base; trainers, editing): `kb/notes/models/ideogram-4-6.md`.
 
+## Paths for the operator: clickable links
+
+The operator reads chat in Windows Terminal on their laptop, where lucy's `~/ai` share (`\\lucy\ai`) is mapped
+to drive **A:**. Give every lucy path the operator may want to open as a `file:///A:/…` link (works for files and
+folders), e.g. lucy `~/ai/outputs/stable-diffusion/comfyui/i46test/` →
+`file:///A:/outputs/stable-diffusion/comfyui/i46test/`. Print the link itself on its own line, not only a
+markdown label. `http://<comfyui-host>/view?filename=…&subfolder=…&type=output` also works for
+ComfyUI outputs, but `file:///A:/` is preferred. `file://host/…`, `sftp://` and UNC paths are not clickable there.
+Files outside lucy's `~/ai` (e.g. on the sandbox host) are not reachable this way: copy them under lucy `~/ai`
+first (e.g. `~/ai/outputs/stable-diffusion/review/`) and link the copy.
+
 ## Working agreement
 
 - **Aim:** LoRAs that look right in the operator's own ComfyUI pipeline. Judge results there
