@@ -176,6 +176,18 @@ Source: [run 2026-12-08](../../runs/2026-12-08-ideogram4-lora-community-findings
 Source: [run 2026-12-08](../../runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md).
 The record is thin. No outside source publishes a measured outcome for an Ideogram 4 style LoRA.
 
+- **A style-LoRA how-to guide (2026-06, ai-toolkit, Ideogram 4 FP8)** [E5: config + opinion, no sample grids or
+  comparisons] ([source](https://estylon.substack.com/p/training-an-ideogram-4-style-lora)):
+  - settings: 30-60 images, JSON sidecar captions, trigger injected by the trainer (not in captions), rank 16/16
+    (32 for complex styles), AdamW 8-bit, LR 1e-4 with no LR schedule named, 2500 steps, batch 1, 1024, caption
+    dropout 0.05, EMA 0.99, timestep `linear` with `content_or_style: balanced`, text encoder frozen;
+  - judged with the trainer's own sampler at guidance 4, 30 steps, 768² (no asymmetric CFG, no split), strengths
+    0.5 / 0.75 / 1.0; picks the best save, not the last ("1000-1750" if late saves look burned);
+  - claims (unmeasured): consistent `style_description` fields are what the trigger binds to; transcribe visible
+    text in captions or the LoRA garbles text; late checkpoints damage text and layout;
+  - its bbox example is `[x1, y1, x2, y2]` in pixels, which conflicts with Ideogram's verifier
+    (`[ymin, xmin, ymax, xmax]`, 0-1000; see § JSON caption schema).
+  - Agrees with ours (E1/E2): best save before the end; usable strength 0.75-1.0; slower LR (1e-4) worked better.
 - **Published settings (no outcomes)** [E3 configs, E4 READMEs]:
   - a film-look style LoRA: 1.5e-5, rank 32/32, 3000 steps x accumulation 2 on 87 images, EMA 0.99;
   - a README style recipe: 1e-4, rank 32/32, 2500 steps on 66 images;
@@ -261,6 +273,8 @@ included).
 - [2026-12-12 LoRA series r02-r10](../experiments/2026/2026-12-12-ideogram4-lora-series-r02-r10.md): judge with dataset-voice prompts; usable strength 0.75-1.0; CFG 5 vs 7 immaterial (E2)
 
 ## History
+
+- 2026-12-14: added the 2026-06 ai-toolkit style-LoRA guide (E5) to outside evidence.
 
 - 2026-12-07: created from this repo's Ideogram 4 spike (recon, VRAM probe, captioning rounds,
   first LoRA run setup).
