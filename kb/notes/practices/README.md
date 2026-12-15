@@ -15,3 +15,4 @@ linked to `../models/`. Limit: 12 notes, then split into sub-areas.
 | [memory-and-speed.md](memory-and-speed.md) | Memory/speed knobs (block swap, fused backward, bf16, FP8, gradient checkpointing); measured 24 GB and 96 GB examples incl. Ideogram 4 LoRA; checkpoint and cache disk use |
 | [dataset-size-and-regularization.md](dataset-size-and-regularization.md) | Small vs ~225-image sets; when reg images help, how to make and mix them |
 | [peak-then-fade.md](peak-then-fade.md) | Why a style LoRA peaks then fades instead of breaking; fade vs copy vs break; ranked mechanisms with cheap tests; sweep-reading rules |
+| [sample-telemetry.md](sample-telemetry.md) | Automatic image and training metrics for style LoRAs: shortlist to test as paired deltas vs base, what to drop, training-side stats, licences; none validated yet |

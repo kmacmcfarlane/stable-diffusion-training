@@ -104,6 +104,10 @@ Why spikes and fades happen: [peak-then-fade](peak-then-fade.md).
 - Trainer-side sample prompts are read once at start (musubi). For new prompts mid-run, sample
   from saved checkpoints with a separate inference tool. [observed + advice]
 
+## Automatic metrics
+
+Numbers beside renders are uncalibrated until they correlate with the operator's verdicts; read them as paired deltas against the base render. Shortlist and reasons: [sample-telemetry](sample-telemetry.md).
+
 ## History
 
 - 2026-12-07: created from the operator's Qwen-Image runs and chatbot conversation
@@ -114,3 +118,4 @@ Why spikes and fades happen: [peak-then-fade](peak-then-fade.md).
 - 2026-12-12: reading spikes and fades (repeat rule, readout sweeps, CFG amplification, 256 px
   trainer samples), from [run 2026-12-12](../../runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md).
 - 2026-12-12: prompt in the dataset's voice; strength sweep before judging (Ideogram 4 series r02-r10, E2).
+- 2026-12-15: pointer to sample-telemetry (automatic metrics, uncalibrated).

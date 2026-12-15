@@ -19,6 +19,7 @@ See [notes/practices/README.md](notes/practices/README.md).
 - [Evaluating runs](notes/practices/evaluating-runs.md) (CFG 1, checkpoints, seeds, prompting in the dataset's voice)
 - [Memory and speed](notes/practices/memory-and-speed.md)
 - [Dataset size and regularization](notes/practices/dataset-size-and-regularization.md)
+- [Sample and training telemetry](notes/practices/sample-telemetry.md): which automatic metrics to test (paired deltas vs base), what to drop, training-side stats; none validated for checkpoint choice yet
 - [Peak then fade](notes/practices/peak-then-fade.md): why style spikes then fades instead of breaking; fade vs copy vs break; mechanisms with cheap tests
 
 ## Experiments
@@ -34,6 +35,7 @@ See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newes
 ## Runs (research records)
 Immutable source records under [runs/](runs/), one directory per run.
 
+- [2026-12-15 Sample telemetry](runs/2026-12-15-sample-telemetry/01-synthesis.md) · no metric validated for picking style-LoRA checkpoints; shortlist of paired-vs-base metrics for a Phase 2 correlation; musubi has no val loss · well-supported (landscape), uncertain (which metrics track us) · 2026-12-15 · standard run
 - [2026-12-15 Ideogram 4.6 Dev](runs/2026-12-15-ideogram-4-6/01-synthesis.md) · new model, not a drop-in: retrain (ai-toolkit/diffusers; musubi none), adapter A/B, edit for local fixes only · well-supported (what it is), uncertain (recipe) · 2026-12-15 · standard run
 - [2026-12-15 EMA and timestep bias](runs/2026-12-15-ema-timestep-bias/01-synthesis.md) · EMA: no shown gain for diffusion style LoRAs, no-op at an LR minimum (ours); timestep bias: style-at-high-noise evidence contested, ai-toolkit's 'style' is a low-noise bias; one logsnr arm proposed · well-supported (EMA), contested (timesteps) · 2026-12-15 · standard run
 - [2026-12-12 Style LoRA peak then fade](runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md) · why transfer spikes then fades: content-bound learning, batch-1 noise read through ~7x asymmetric CFG, bounded LoRA reach; musubi code facts · well-supported (frame, code), uncertain (cause of our spike) · 2026-12-12 · standard run
