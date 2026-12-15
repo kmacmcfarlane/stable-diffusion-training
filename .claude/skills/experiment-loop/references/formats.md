@@ -221,3 +221,48 @@ verdict_date: null
 ## Overview                 (study card as approved)
 ## Log                      (queue order, reserve use, failures)
 ```
+
+## LoRA card (`lora-card/1`): one per shipped checkpoint
+
+A Markdown file next to each shipped `.safetensors`, with the same stem. Front matter is for tools
+and agents; the body opens with what the operator needs, and detail moves lower. Bump the card version
+when the format changes.
+
+```yaml
+---
+card: lora-card/1
+name: <lora line>                 # e.g. <trigger>-<model>
+version: 0.3.0                    # semver of the LoRA line
+status: current                   # current | superseded | experimental | withdrawn
+released: YYYY-MM-DD
+supersedes: 0.2.0                 # superseded_by: on older cards
+file: <file>.safetensors
+sha256: <hash>
+size_mb: <n>
+base: {model: <family>, files: [<base weights>], apply_to: <e.g. conditional-dit>}
+use: {strength: {default: 0.75, range: [0.75, 1.0]}, cfg: "<schedule>", steps: "<sweeps / finals>",
+      sampler: "<sampler, scheduler>", resolution: <WxH>, trigger: <required | optional>}
+dataset: {id: <generic name>, version: "<images version>+<captions version>+<recipe>", images: <n>,
+          manifest: <path>, manifest_sha256: <prefix>}
+training: {run: <run id>, step: <n>, trainer: <name@commit>, config: <config label>}
+verdict: {grade: E1, quote: "<operator, verbatim>", date: YYYY-MM-DD}
+license: <base-model licence>
+---
+```
+
+Body, in this order:
+1. Title line with the version and status.
+2. **In one line**: what it does, the best strength, and what it replaces.
+3. **Quick start**: a settings table; how to prompt so the style shows.
+4. **Verdict**: the operator's words.
+5. **Examples (click)**: `file:///A:/…` links to study folders.
+6. **Known limits**.
+7. **What changed** since the previous version.
+8. `---` then **For agents**: full training config, note and study links, hashes, telemetry, changelog.
+
+## Dataset versions and manifests
+
+Version a training set as `<images version>+<captions version>+<recipe>`, e.g. `v0.3+ideogram4-cap-v3.2+phrase`.
+Image versions follow the operator's own dataset tags. Write a manifest per version under
+`<dataset>/manifests/` (JSON: every image and caption file with its sha256, plus a manifest hash), and cite it on
+every run note and LoRA card. A change to images, captions or recipe is a new version.
