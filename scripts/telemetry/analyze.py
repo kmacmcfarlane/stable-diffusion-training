@@ -34,7 +34,8 @@ SQUARE_METRICS = [
     "dreamsim_div_ratio", "face_found", "face_cos_base",
 ]
 TITLE_METRICS = ["title_cer_main", "title_cer_main_delta", "title_cer", "title_ned", "ocr_empty"]
-TITLE_STUDIES = {"i4-psyart-real-title"}
+TITLE_STUDIES: set = set()  # from the config: title_studies
+PRIMARY_STUDY = ""  # from the config: primary_study (the full strength x CFG grid)
 LORA_METRICS = ["delta_norm", "top1_share", "top5_share", "effective_rank", "cos_prev"]
 PLOT_METRICS = ["csd_centroid_delta", "csd_tiles_centroid_delta", "dinov2_to_base", "sat_mean_delta",
                 "colourfulness_delta", "sscd_nn_excess", "dreamsim_div_ratio", "face_cos_base"]
@@ -86,7 +87,7 @@ def auc(x, label):
 
 
 def monotone(df, metric):
-    t = df[(df["study"] == "i4-psyart-thorough") & (~df["is_base"])]
+    t = df[(df["study"] == PRIMARY_STUDY) & (~df["is_base"])]
     up = down = n = 0
     for _, g in t.groupby(["run", "step", "cfg", "prompt", "seed"]):
         g = g.set_index("strength")[metric]
@@ -165,7 +166,7 @@ def plots(df, tr, best, out: Path):
     import matplotlib.pyplot as plt
     out.mkdir(parents=True, exist_ok=True)
     files = []
-    sq = df[(~df["is_base"]) & (df["study"] == "i4-psyart-thorough")]  # one prompt set, no study mixing
+    sq = df[(~df["is_base"]) & (df["study"] == PRIMARY_STUDY)]  # one prompt set, no study mixing
     runs = sorted(sq["run"].unique())
     colours = dict(zip(runs, plt.get_cmap("tab10").colors))
     for cfgv in sorted(sq["cfg"].unique()):
@@ -188,7 +189,7 @@ def plots(df, tr, best, out: Path):
                 ax.set_xlabel("step")
                 ax.grid(alpha=0.3)
             axes.flat[0].legend(fontsize=7)
-            fig.suptitle(f"thorough study: metric mean vs step, cfg {cfgv:g}, strength {strength:g} "
+            fig.suptitle(f"primary study: metric mean vs step, cfg {cfgv:g}, strength {strength:g} "
                          "(star = operator's best)")
             fig.tight_layout()
             f = out / f"metrics_vs_step_cfg{cfgv:g}_s{strength:g}.png"
@@ -230,13 +231,16 @@ def md_table(df, cols, digits=2):
 
 
 def main(cfg: Config, runs):
+    global PRIMARY_STUDY
+    TITLE_STUDIES.update(cfg.get("title_studies", []))
+    PRIMARY_STUDY = cfg.get("primary_study", "")
     strict, ext, best = load_verdicts()
     df = label_frame(load_images(cfg, runs), strict, ext)
     rep = cfg.data_root / "reports"
     rep.mkdir(parents=True, exist_ok=True)
     sq_mask = ~df["study"].isin(TITLE_STUDIES)
     corr_sq = correlate(df, SQUARE_METRICS, sq_mask)
-    corr_th = correlate(df, SQUARE_METRICS, df["study"] == "i4-psyart-thorough")
+    corr_th = correlate(df, SQUARE_METRICS, df["study"] == PRIMARY_STUDY)
     corr_ti = correlate(df, TITLE_METRICS, df["study"].isin(TITLE_STUDIES))
     tr, corr_lora = lora_correlations(cfg, runs, ext)
     for name, c in (("correlations_square.csv", corr_sq), ("correlations_thorough.csv", corr_th),
@@ -269,9 +273,9 @@ def main(cfg: Config, runs):
         "## Inputs", "", md_table(counts, ["run", "study", "renders"]), "",
         "Labelled LoRA renders per CFG:", "", md_table(lab.reset_index(), ["cfg", "labelled_ext", "labelled_strict"]), "",
         "Detector coverage on base renders: " + ", ".join(f"{k} {fmt(v)}" for k, v in det.items()), "",
-        "## Square-image studies (thorough, decision, cosine-minima, real-phaseshift, real-goddess)", "",
+        "## Square-image studies (all but the title studies)", "",
         md_table(corr_sq, cols), "",
-        "## Thorough study only", "", md_table(corr_th, cols), "",
+        "## Primary study only", "", md_table(corr_th, cols), "",
         "## Title study (OCR)", "", md_table(corr_ti, cols), "",
     ]
     if corr_lora is not None:

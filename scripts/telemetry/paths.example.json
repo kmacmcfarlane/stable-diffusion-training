@@ -9,8 +9,10 @@
   "prompt_file": "<prompt_file.json>",
   "title_prompts": ["<title prompt name>"],
   "runs": ["r11-...", "r12-..."],
-  "studies": ["i4-psyart-thorough", "i4-psyart-decision"],
+  "studies": ["<study>", "<study>"],
+  "primary_study": "<study with the full strength x CFG grid>",
+  "title_studies": ["<title study>"],
   "balance_out": "<private review dir>/dataset-balance",
-  "wandb_project": "ideogram4-psyart",
+  "wandb_project": "<wandb project>",
   "wandb_entity": null
 }

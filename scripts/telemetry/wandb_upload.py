@@ -38,17 +38,17 @@ EVAL_METRICS = {
     "diversity_ratio": "dreamsim_div_ratio",
 }
 TITLE_METRICS = {"title_cer": "title_cer_main", "title_cer_delta": "title_cer_main_delta"}
-TITLE_STUDIES = {"i4-psyart-real-title"}
 
 
-def eval_points(df) -> dict:
+
+def eval_points(df, title_studies=()) -> dict:
     """{step: {eval key: mean}} over LoRA renders; square studies and the title study apart."""
     import numpy as np
     pts = {}
     lora = df[~df["is_base"]].copy()
     lora.loc[lora["base_face_found"] != 1, "face_cos_base"] = np.nan
     for title, metrics in ((False, EVAL_METRICS), (True, TITLE_METRICS)):
-        sub = lora[lora["study"].isin(TITLE_STUDIES) == title]
+        sub = lora[lora["study"].isin(set(title_studies)) == title]
         if sub.empty:
             continue
         g = sub.groupby(["step", "strength", "cfg"])
@@ -76,7 +76,7 @@ def main(cfg: Config, runs, dry_run=False):
         tr = pd.read_parquet(tr_path) if tr_path.is_file() else None
         parts = [pd.read_parquet(f) for f in sorted((cfg.data_root / "images" / run).glob("*.parquet"))]
         df = pd.concat(parts, ignore_index=True) if parts else None
-        pts = eval_points(df) if df is not None else {}
+        pts = eval_points(df, cfg.get("title_studies", [])) if df is not None else {}
         n_lora = 0 if tr is None else len(tr)
         log(f"{run}: {n_lora} LoRA saves, {len(pts)} checkpoints with eval points")
         if dry_run:
