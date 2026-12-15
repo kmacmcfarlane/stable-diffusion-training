@@ -1,0 +1,16 @@
+{
+  "renders_root": "<renders_root>",
+  "run_folder_prefix": "ideogram4_",
+  "train_dir": "<train_dir>",
+  "lora_root": "<lora_root>",
+  "data_root": "<data_root>",
+  "weights_dir": "<weights_dir>",
+  "aux_python": "<telemetry_dir>/venv-aux/bin/python",
+  "prompt_file": "<prompt_file.json>",
+  "title_prompts": ["<title prompt name>"],
+  "runs": ["r11-...", "r12-..."],
+  "studies": ["i4-psyart-thorough", "i4-psyart-decision"],
+  "balance_out": "<private review dir>/dataset-balance",
+  "wandb_project": "ideogram4-psyart",
+  "wandb_entity": null
+}

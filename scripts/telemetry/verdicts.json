@@ -1,0 +1,50 @@
+{
+  "_doc": "Operator verdicts (E1) on runs r11-r15 as an ordinal label per (run, step, strength). Scale: 0 undertrained (incl. 'lighter' than the keeper), 1 best/keeper/usable, 2 overbaked, 3 unusable. 'strict' rows are the verdicts as stated; a verdict stated without a strength is read at strength 1.0. 'extended' rows are implied by two monotone rules, flagged with rule: (a) undertrained at strength s implies undertrained at every lower strength; (b) overbaked or unusable at s implies the same at every higher strength. r14's 'earlier minima lighter' is encoded as 0 at strength 1.0 for 450/850/1250 (inferred, extended only). r15 2050 is pending and unlabelled. Labels apply to every CFG and every study of that run (the operator judged mostly on the thorough study).",
+  "scale": {"0": "undertrained", "1": "best/keeper", "2": "overbaked", "3": "unusable"},
+  "strict": [
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 450, "strength": 1.0, "label": 0},
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 850, "strength": 1.0, "label": 1},
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 1250, "strength": 0.75, "label": 1},
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 1250, "strength": 1.0, "label": 2},
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 1650, "strength": 1.0, "label": 3},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 450, "strength": 1.0, "label": 0},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 850, "strength": 1.0, "label": 1},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 1250, "strength": 0.75, "label": 1},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 1250, "strength": 1.0, "label": 2},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 1650, "strength": 1.0, "label": 3},
+    {"run": "r13-phrase1-cos3-lr2e-4-seed7-1456", "step": 450, "strength": 1.0, "label": 0},
+    {"run": "r13-phrase1-cos3-lr2e-4-seed7-1456", "step": 850, "strength": 1.0, "label": 1},
+    {"run": "r13-phrase1-cos3-lr2e-4-seed7-1456", "step": 1250, "strength": 0.75, "label": 1},
+    {"run": "r13-phrase1-cos3-lr2e-4-seed7-1456", "step": 1250, "strength": 1.0, "label": 2},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 1650, "strength": 0.75, "label": 1},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 1650, "strength": 1.0, "label": 1},
+    {"run": "r15-phrase1-cos4f-lr1e-4-seed7-1456", "step": 550, "strength": 1.0, "label": 2},
+    {"run": "r15-phrase1-cos4f-lr1e-4-seed7-1456", "step": 1050, "strength": 1.0, "label": 2},
+    {"run": "r15-phrase1-cos4f-lr1e-4-seed7-1456", "step": 1550, "strength": 1.0, "label": 2}
+  ],
+  "extended_extra": [
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 450, "strength": 0.75, "label": 0, "rule": "a"},
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 1250, "strength": 1.25, "label": 2, "rule": "b"},
+    {"run": "r11-phrase1-cos4-lr2e-4-seed7", "step": 1650, "strength": 1.25, "label": 3, "rule": "b"},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 450, "strength": 0.75, "label": 0, "rule": "a"},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 1250, "strength": 1.25, "label": 2, "rule": "b"},
+    {"run": "r12-phrase1-cos4-lr2e-4-seed42", "step": 1650, "strength": 1.25, "label": 3, "rule": "b"},
+    {"run": "r13-phrase1-cos3-lr2e-4-seed7-1456", "step": 450, "strength": 0.75, "label": 0, "rule": "a"},
+    {"run": "r13-phrase1-cos3-lr2e-4-seed7-1456", "step": 1250, "strength": 1.25, "label": 2, "rule": "b"},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 450, "strength": 1.0, "label": 0, "rule": "lighter"},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 850, "strength": 1.0, "label": 0, "rule": "lighter"},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 1250, "strength": 1.0, "label": 0, "rule": "lighter"},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 450, "strength": 0.75, "label": 0, "rule": "a+lighter"},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 850, "strength": 0.75, "label": 0, "rule": "a+lighter"},
+    {"run": "r14-phrase1-cos4f-lr1.2e-4-seed7-1456", "step": 1250, "strength": 0.75, "label": 0, "rule": "a+lighter"},
+    {"run": "r15-phrase1-cos4f-lr1e-4-seed7-1456", "step": 550, "strength": 1.25, "label": 2, "rule": "b"},
+    {"run": "r15-phrase1-cos4f-lr1e-4-seed7-1456", "step": 1050, "strength": 1.25, "label": 2, "rule": "b"},
+    {"run": "r15-phrase1-cos4f-lr1e-4-seed7-1456", "step": 1550, "strength": 1.25, "label": 2, "rule": "b"}
+  ],
+  "best": {
+    "r11-phrase1-cos4-lr2e-4-seed7": 850,
+    "r12-phrase1-cos4-lr2e-4-seed42": 850,
+    "r13-phrase1-cos3-lr2e-4-seed7-1456": 850,
+    "r14-phrase1-cos4f-lr1.2e-4-seed7-1456": 1650
+  }
+}
