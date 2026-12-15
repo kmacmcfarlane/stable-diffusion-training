@@ -15,3 +15,5 @@ Thumbs.db
 /.run-notes/
 __pycache__/
 *.pyc
+# training-card placeholders: host paths and private dataset strings (copy configs/local.example.yaml)
+/configs/local.yaml

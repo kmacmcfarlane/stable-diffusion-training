@@ -1,0 +1,19 @@
+# r14: the keeper recipe (shipped as v0.3 at step 1650). Plan 2026-12-14-cos4-floor-lr-dial.
+name: r14-phrase1-cos4f-lr1.2e-4-seed7-1456
+ref: r13-phrase1-cos3-lr2e-4-seed7-1456
+lr: "1.2e-4"
+schedule:
+  type: cosine_restarts_floor
+  cycles: 4
+  cycle_steps: 400
+  min_lr_ratio: 0.01
+warmup: 50
+steps: 1650
+res: 1456
+seed: 7
+save_every: 50
+focus: [lr, schedule]
+notes:
+  lr: was 2e-4
+  schedule: was 3 cycles, min 0
+  steps: was 1250

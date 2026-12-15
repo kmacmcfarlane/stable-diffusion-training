@@ -1,0 +1,7 @@
+# Copy to configs/local.yaml (git-ignored) and fill in. Each key fills the <key> placeholders in
+# configs/*/base.yaml and the run files. Never commit the filled-in copy: it holds host paths and
+# private dataset strings.
+runs: /absolute/path/to/runs      # run.sh's directory on the training host (absolute: systemd-run needs it)
+dataset: dataset-name             # shown on the card's Captions row only
+aesthetics: aesthetics phrase     # run.sh AESTHETICS argument, as the caption recipe uses it
+art_style: art style phrase       # run.sh ART_STYLE argument

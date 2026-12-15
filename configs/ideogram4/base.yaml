@@ -1,0 +1,66 @@
+# Ideogram 4 LoRA training cards: the base every run file in runs/ is merged over (run keys win,
+# maps merge key by key, lists are replaced). Render, validate and gate-check with
+# scripts/render_run.py (see configs/README.md).
+#
+# Strings of the form <key> are placeholders, filled from configs/local.yaml (git-ignored; copy
+# configs/local.example.yaml). Host paths and private dataset strings live only there.
+card: train-card/1
+model: ideogram4
+
+# The launcher on the training host: run.sh NAME LR STEPS AESTHETICS ART_STYLE [RECIPE] [EXTRA...],
+# driven by env RES, SAVE_EVERY, GRID_EVERY, SEEDS, SEEDARGS and started with systemd-run --user.
+launcher:
+  script: <runs>/run.sh
+  working_directory: <runs>      # must resolve to an absolute path (queued units start in $HOME)
+  unit_prefix: i4                # systemd unit = <unit_prefix>-r<NN>
+  md5: 73d0b755                  # the run.sh these cards were checked against
+  # What run.sh hard-codes. Seed, rank/alpha and optimizer can be overridden through EXTRA
+  # (argparse keeps the last value); the rest need a launcher change, so a card that differs fails.
+  hardcoded:
+    seed: 42
+    rank: 32
+    alpha: 32
+    optimizer: adamw8bit
+    batch: 1
+    captions_version: v3.2
+    timesteps: default
+    caption_dropout: 0
+
+# Trainer-side sample grids (a rough signal only; real review is in ComfyUI). A GRID_EVERY this
+# large means no step grids during training.
+trainer_grids:
+  grid_every: 100000000
+  seeds: "1 2 3"
+  seed_args: --per-prompt-seeds
+
+dataset:
+  id: <dataset>
+  version: v0.3                  # images version; run names end with -ds-<version>
+  images: 225
+
+captions:
+  recipe: phrase                 # run.sh RECIPE argument
+  version: v3.2
+  aesthetics: <aesthetics>       # run.sh AESTHETICS argument
+  art_style: <art_style>         # run.sh ART_STYLE argument
+
+# Training parameters (per run: name, ref, lr, steps, seed are required in the run file).
+schedule:
+  type: constant                 # constant | cosine_restarts_floor (lr_schedules.CosineRestartsWarmupMinLR)
+warmup: 0
+timesteps: default
+caption_dropout: 0
+res: 1024
+batch: 1
+optimizer: adamw8bit
+rank: 32
+alpha: 32
+save_every: 250
+logging: []                      # logging-only trainer flags, e.g. [--log_grad_metrics]
+extra_args: []                   # any other trainer flags, appended last (no spaces inside one flag)
+
+footer: all linear targets, bf16, grad clip 1.0, model file, trainer commit
+
+naming:
+  default_res: 1024              # a run at another resolution carries -<res> in its name
+  ds_suffix_from_run: 16         # -ds-<dataset version> is required from r16 on (r01-r15 predate the rule)

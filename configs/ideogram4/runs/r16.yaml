@@ -1,0 +1,21 @@
+# r16: the keeper recipe (r14) on a second seed. Plan 2026-12-15-keeper-reseed-r16.
+name: r16-phrase1-cos4f-lr1.2e-4-seed42-1456-ds-v0.3
+ref: r14-phrase1-cos4f-lr1.2e-4-seed7-1456
+lr: "1.2e-4"
+schedule:
+  type: cosine_restarts_floor
+  cycles: 4
+  cycle_steps: 400
+  min_lr_ratio: 0.01
+warmup: 50
+steps: 1650
+res: 1456
+seed: 42
+save_every: 50
+dataset:
+  version: v0.3
+logging: [--log_grad_metrics]
+focus: [seed, logging]
+notes:
+  seed: was 7
+  logging: logging only, no training change
