@@ -57,8 +57,19 @@ Ranked by fit to our Ideogram 4 observations. Each test is cheap; the first four
      with and without the trigger), scored as the difference from base at fixed seeds. Plus the
      nearest-neighbour similarity of anchor renders to the training set per checkpoint.
 3. **Too little training at style-forming noise levels** [E4, contested].
-   - One paper puts style at high noise, another at late steps.
-   - Test: one training arm with high-noise timestep sampling (log-SNR ≈ N(-6, 2²)).
+   - Style-Friendly (FLUX/SD3.5 LoRAs, 300 steps, one reference image) finds global style (colour,
+     lighting, layout) forms at high noise; training at log-SNR ≈ N(-6, 3²) raised DINO style
+     similarity 0.373 → 0.478 on FLUX (σ 2 is its SD3.5 setting) [E4]. Others put texture and
+     brushwork at low noise [E4, secondhand], and T-LoRA finds the noisiest steps memorise poses
+     and backgrounds [E4, SDXL, one image]. The papers mean different parts of "style".
+   - ai-toolkit's `content_or_style: style` is a **low**-noise bias under `linear` timesteps, the
+     opposite of Style-Friendly [E3].
+   - Ideogram 4's default at a 1456 px bucket is already log-SNR ≈ N(-2.1, 3²), as wide as the
+     paper's best setting, so the arm is a mean shift of about -4 [computed].
+   - Test, free first: render one checkpoint with the LoRA active only at high noise (t > ~0.8)
+     and only at low noise; whichever carries the style sets the direction [G, design]. Then one
+     training arm (flags: [ideogram-4](../models/ideogram-4.md#musubi-tuner)).
+   - Nothing shows timestep bias changing identity drift or text [absence].
 4. **Bounded reach (fade is magnitude or direction?)** [G + code].
    - Test: per checkpoint, the norm and top singular values of `scale·B@A` and the cosine between
      successive deltas. Then a multiplier sweep: if the faded save at 1.5x looks like the peak, the
@@ -76,6 +87,16 @@ Ranked by fit to our Ideogram 4 observations. Each test is cheap; the first four
   judged in the real inference tool, at the normal and a lower guidance. [G; adopted]
 - **Averaging and EMA are diagnostics, not fixes**, when decayed runs already settle plain: the
   mean of a wandering trajectory is what they return. [G + E2]
+  - At an LR minimum the annealed tail has already averaged: post-hoc EMA (0.99 per step,
+    50-step saves) at a run's last cosine minimum moved the weights 0.21% (relative L2) from the
+    raw save [E2, r14]. Average only a high-LR mid-cycle pick, or the low-LR ends of several
+    cycles as a plain mean (SWA-style) [G].
+  - No outside source shows EMA or averaging improving a diffusion style LoRA. The measured gains
+    come from pre-training at constant LR (EDM2, a 2026 preprint) and from LoRA RL stability [G].
+    Nothing shows averaging fixing identity drift, CFG-1 murk or over-fitting to one look [absence].
+  - Convert decays before comparing: a per-step d is d^50 per 50-step save. 0.99 per step is a
+    window of about 2 saves; 0.999 is about 20 saves and, with no warm-up, keeps 13.5% of the
+    initial LoRA after 2000 steps [computed].
 - **Hold one variable per arm**, and remember one trainer seed usually drives init, data order,
   timesteps and noise together (musubi: code), so a reseed cannot say which stream mattered. [code]
 - **Raise rank only with alpha lowered** (scale = alpha/rank; rank 64/alpha 64 steps larger than
@@ -92,6 +113,8 @@ options): [ideogram-4](../models/ideogram-4.md#musubi-tuner). Sampling rules:
 
 - No outside measurement of checkpoint-to-checkpoint or seed variance for any diffusion LoRA; the
   only numbers are BERT fine-tuning (std 0.06-0.10 on small sets; G).
+- No shown outcome of EMA or of timestep bias on a many-image style LoRA; Style-Friendly's
+  single-image, 300-step result is the closest [E4].
 - No controlled LR/rank collapse threshold for DiT or flow LoRAs; ours (Ideogram 4: 1e-4 near
   base, 2e-4 edge, 4e-4 breaks) are the only data [E2].
 
@@ -99,3 +122,7 @@ options): [ideogram-4](../models/ideogram-4.md#musubi-tuner). Sampling rules:
 
 - 2026-12-12: created from [run 2026-12-12-style-lora-peak-then-fade](../../runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md)
   (7 lanes, verifier PASS) and our Ideogram 4 runs r02, r07 and r08 (E2).
+- 2026-12-15: mechanism 3 corrected (Style-Friendly's FLUX setting is σ 3, not 2) and extended
+  (the direction conflict, ai-toolkit's low-noise "style", a free step-gated test); averaging rule
+  extended with r14's post-hoc EMA at an LR minimum (0.21%, E2) and decay conversion
+  ([run 2026-12-15-ema-timestep-bias](../../runs/2026-12-15-ema-timestep-bias/01-synthesis.md)).

@@ -121,21 +121,43 @@ compositional_deconstruction
     `constant_with_warmup`, because `constant` plus warmup raises an error.
   - **Seed.** One `--seed` drives LoRA init, data order, timestep draws and noise together.
     Trainer sampling saves and restores the RNG.
-  - **Timesteps.** `ideogram4_shift` hard-codes std 1.5; `--sigmoid_scale` and
-    `--discrete_flow_shift` do not affect it. At 1024 px it puts 67.8% of draws at t > 0.5 and
-    6.2% at log-SNR < -6 (computed).
-    - Alternatives: `logsnr` (`--logit_mean/--logit_std`); `--min/max_timestep`, which rescale
-      linearly unless `--preserve_distribution_shape` is set; `--num_timestep_buckets`.
-    - Loss weighting is rejected.
+  - **Timesteps.** `ideogram4_shift` (the default) draws logit(t) ~ N(0.5·ln(pixels/512²), 1.5²)
+    per bucket, i.e. log-SNR ~ N(−ln(pixels/512²), 3²). It hard-codes std 1.5; `--sigmoid_scale`
+    and `--discrete_flow_shift` do not affect it [E3]. At 1024 px it puts 67.8% of draws at
+    t > 0.5 and 6.2% at log-SNR < -6; at 1456 px, 75.7% and 9.6% (median t 0.74) (computed).
+    - `logsnr` draws log-SNR ~ N(`--logit_mean`, `--logit_std`²), t = sigmoid(−log-SNR/2). The
+      parser defaults are 0 and 1, so pass both. It ignores resolution [E3].
+    - Other options: `--min/max_timestep`, which rescale linearly unless
+      `--preserve_distribution_shape` is set; `--num_timestep_buckets`. There is no content/style
+      switch [E3].
+    - Loss weighting is rejected (`--weighting_scheme` other than `none` errors), so the sampling
+      density is the only lever [E3].
+    - **High-noise A/B arm:** `--timestep_sampling logsnr --logit_mean -6 --logit_std 3` against
+      the default, all else equal.
+      - It is Style-Friendly's FLUX setting (see
+        [peak-then-fade](../practices/peak-then-fade.md) mechanism 3).
+      - It moves draws below log-SNR -6 from 9.6% to 50%, and the lowest-noise half
+        (log-SNR > 0) from 24% to 2.3% (computed, 1456 px).
+      - Shown only for 300-step, single-reference LoRAs on FLUX/SD3.5 [E4]; untested on Ideogram 4.
+      - Risk: copying composition [E4, T-LoRA]. A milder setting: `--logit_mean -4` (25% below -6).
   - **Diagnostics.** `--log_loss_stats` and `--log_grad_metrics` exist.
-  - **No in-training EMA.** `lora_post_hoc_ema.py` averages saved LoRA files and works on
-    Ideogram 4 files, with traps:
-    - each *file* counts as one EMA step;
-    - the default `--beta 0.95` puts 70-86% of the weight on the **oldest** of 4-8 files;
-    - in `--sigma_rel` mode the first file gets weight 0, and values ≥ 0.2887 crash;
-    - files are ordered by mtime unless `--no_sort`;
-    - B and A are averaged separately, valid only within one run;
+  - **No in-training EMA.** The only EMA code in musubi is a Flux.2 Self-Flow teacher stub that
+    raises `NotImplementedError` [E3, main 2026-12-15]. `lora_post_hoc_ema.py` averages saved
+    LoRA files and works on Ideogram 4 files, with traps [E3]:
+    - each *file* counts as one EMA step, and nothing knows the save spacing. A per-step decay d
+      is d^50 per 50-step save: 0.99 → 0.605 (~2 saves), 0.999 → 0.951 (~20 saves) [computed];
+    - the default `--beta 0.95` is a ~20-save window. It puts 70-86% of the weight on the
+      **oldest** of 4-8 files (13.5% on the first of 40), so pass only the stretch you want;
+    - in `--sigma_rel` mode the file index is time: the window is about sigma_rel × the number of
+      files, counted back from the newest. The first file gets weight 0, and values ≥ 0.2887 crash;
+    - files are ordered by mtime unless `--no_sort` (copies reset mtime; list files oldest first);
+    - B and A are averaged separately, valid only within one run; the error is largest across a
+      restart;
+    - metadata (step, epoch) comes from the newest file, and the output keeps the first file's
+      dtype. Name outputs yourself;
     - no flag gives a plain mean; repeat the first file with `--sigma_rel 0.28` to approximate one.
+    - **At an LR minimum it changes almost nothing.** 0.99 per step over r14's 50-step saves at
+      its last cosine minimum (step 1650) moved the weights 0.21% (relative L2) [E2].
   - **Trainer samples** render at **256×256** unless each prompt sets `--w/--h`. By default they
     use single-DiT CFG with the LoRA on both passes. Under true asymmetric CFG the LoRA's change
     is multiplied by the guidance scale (7 for 18 of 20 steps) [inference]. See
@@ -188,6 +210,12 @@ The record is thin. No outside source publishes a measured outcome for an Ideogr
   - its bbox example is `[x1, y1, x2, y2]` in pixels, which conflicts with Ideogram's verifier
     (`[ymin, xmin, ymax, xmax]`, 0-1000; see § JSON caption schema).
   - Agrees with ours (E1/E2): best save before the end; usable strength 0.75-1.0; slower LR (1e-4) worked better.
+  - Read in ai-toolkit's code (2026-12-15) [E3]:
+    - its EMA 0.99 is a ~100-step window, and the saved LoRA is the EMA. The config default is
+      0.999 with no warm-up (~1000-step lag);
+    - `balanced` is a uniform draw over timesteps;
+    - its advice to "lean to `style`" biases toward **low** noise under `linear`. No comparison
+      exists for any of these [absence].
 - **Published settings (no outcomes)** [E3 configs, E4 READMEs]:
   - a film-look style LoRA: 1.5e-5, rank 32/32, 3000 steps x accumulation 2 on 87 images, EMA 0.99;
   - a README style recipe: 1e-4, rank 32/32, 2500 steps on 66 images;
@@ -285,3 +313,7 @@ included).
 - 2026-12-12: musubi training-dynamics facts read from code (scale, optimizer and scheduler
   defaults, seed, timestep options, post-hoc EMA traps, trainer-sample size and CFG path)
   ([run 2026-12-12-style-lora-peak-then-fade](../../runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md)).
+- 2026-12-15: timestep options extended (per-bucket default, `logsnr` defaults, the high-noise A/B
+  arm); post-hoc EMA traps extended (Self-Flow stub, file-vs-step units, metadata and dtype, r14's
+  0.21% at an LR minimum, E2); ai-toolkit how-to settings read in code
+  ([run 2026-12-15-ema-timestep-bias](../../runs/2026-12-15-ema-timestep-bias/01-synthesis.md)).

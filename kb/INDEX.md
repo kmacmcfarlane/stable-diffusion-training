@@ -32,6 +32,7 @@ See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newes
 ## Runs (research records)
 Immutable source records under [runs/](runs/), one directory per run.
 
+- [2026-12-15 EMA and timestep bias](runs/2026-12-15-ema-timestep-bias/01-synthesis.md) · EMA: no shown gain for diffusion style LoRAs, no-op at an LR minimum (ours); timestep bias: style-at-high-noise evidence contested, ai-toolkit's 'style' is a low-noise bias; one logsnr arm proposed · well-supported (EMA), contested (timesteps) · 2026-12-15 · standard run
 - [2026-12-12 Style LoRA peak then fade](runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md) · why transfer spikes then fades: content-bound learning, batch-1 noise read through ~7x asymmetric CFG, bounded LoRA reach; musubi code facts · well-supported (frame, code), uncertain (cause of our spike) · 2026-12-12 · standard run
 - [2026-12-08 Ideogram 4 LoRA community findings](runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md) · outside settings (no outcomes), trainer defaults, reference vs ComfyUI vs musubi inference; 1.004 start is musubi's, not the reference's · well-supported (code), uncertain (settings) · 2026-12-08 · standard run
 - [2026-12-07 small-dataset training sources](runs/2026-12-07-small-dataset-training-sources/00-brief.md) (operator's Qwen-Image run log + chatbot conversation)
