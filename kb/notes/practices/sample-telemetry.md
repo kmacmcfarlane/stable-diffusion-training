@@ -5,7 +5,7 @@ date: 2026-12-15
 retrieved: 2026-12-15
 intensity: standard
 shape: kb
-confidence: well-supported (what exists, what is missing); uncertain (which metrics track our verdicts, pending Phase 2)
+confidence: well-supported (what exists, what is missing); uncertain (which metrics track our verdicts: Phase 2 small-n, E2)
 supersedes: []
 volatile: true
 audience: agents
@@ -72,15 +72,26 @@ Estimated cost 2-5 minutes per ~200-image study on one 96 GB GPU (from reported 
 ## Licences
 
 pyiqa 0.1.17 is PolyForm-Noncommercial; insightface pretrained models and AdaFace weights are non-commercial research;
-HPSv3 is CC BY-NC-SA; CSD weights carry no stated licence. Fine for private evaluation; keep weights and caches out of
+HPSv3 is CC BY-NC-SA; CSD weights: the HF model card states CC BY-4.0 (the repo states none). Fine for private evaluation; keep weights and caches out of
 the public repo.
+
+## Phase 2 on our renders (r11-r15)
+
+Pipeline: `scripts/telemetry` (README there). Results: [Phase 2 note](../experiments/2026/2026-12-15-sample-telemetry-phase2.md).
+- No single metric picks the checkpoint; at fixed strength 1.0 the best trackers were CSD kNN-5 delta at CFG 7 and
+  ArcFace-to-base-face and saturation loss at CFG 1, each on 3-4 best cells [E2].
+- CSD deltas do not rise reliably with strength per render and tiles do not beat the full image [E2].
+- Distance from base (DreamSim, DINOv2, CSD to base) measures strength, not quality [E2].
+- ArcFace detects our painted faces (100% of base face prompts); PaddleOCR reads every base title [E2].
+- LoRA overbaking lowers saturation at CFG 1: it does not move saturation the way CFG does [E2].
+- LoRA delta norm separates best from overbaked within one LR schedule but not across schedules [E2].
 
 ## Open
 
-Phase 2 answers: does the CSD delta rise with strength and saturate before "overbaked"; does CSD at 224-336 px see
-overbaking or only crops do; does ArcFace detect our painterly faces; does PaddleOCR read the base titles; does
-LoRA overbaking move saturation the way CFG does.
+Out-of-sample check on r15 2050 and r16; more seeds per cell before reading seed diversity or title CER; Q-Align and
+VQAScore prior-damage prompts untested.
 
 ## History
 
 - 2026-12-15: created from run 2026-12-15-sample-telemetry (5 lanes, verifier PASS 11/12 supported).
+- 2026-12-15: Phase 2 results on r11-r15 added (E2); CSD licence from the HF model card.

@@ -6,6 +6,7 @@ results with numbers, conclusion, and links to the practice and model notes it i
 
 | Date | Note | Model / method | Outcome |
 |---|---|---|---|
+| 2026-12-15 | [2026/2026-12-15-sample-telemetry-phase2.md](2026/2026-12-15-sample-telemetry-phase2.md) | Ideogram 4 / telemetry on r11-r15 renders and LoRA saves | No single metric picks checkpoints; CSD kNN (CFG 7), face drift and saturation loss (CFG 1) track verdicts best, small n (E2) |
 | 2026-12-13 to 12-15 | [2026/2026-12-15-ideogram4-lora-series-r11-r15.md](2026/2026-12-15-ideogram4-lora-series-r11-r15.md) | Ideogram 4 / LoRA r32, cosine with restarts sampled at LR minima, LR floor, 1456 | Keeper: 1.2e-4 peak, 4×400, floor 1%, 1456, step 1650 (E1); cumulative LR a weak dial |
 | 2026-12-07 to 12-12 | [2026/2026-12-12-ideogram4-lora-series-r02-r10.md](2026/2026-12-12-ideogram4-lora-series-r02-r10.md) | Ideogram 4 / LoRA r32, r02-r10: LR 1e-4 to 4e-4, constant vs cosine, phrase vs terse captions, reseed, dense saves | Judge with dataset-voice prompts in ComfyUI; 2e-4 @1000 at strength 0.75-1.0 best so far (partly seed luck); phrase optional; r10 pending (E2) |
 | 2026-12-07 | [2026/2026-12-07-ideogram4-lora-r01.md](2026/2026-12-07-ideogram4-lora-r01.md) | Ideogram 4 / LoRA r32, 1e-4, 4k steps, split trigger phrase | Clean, weak on musubi grids; slug carries nothing |
