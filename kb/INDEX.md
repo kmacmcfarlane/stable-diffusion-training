@@ -7,6 +7,7 @@ See [notes/models/README.md](notes/models/README.md).
 
 - [Qwen-Image](notes/models/qwen-image.md): musubi-tuner full finetune, LR band, keys, memory
 - [Ideogram 4](notes/models/ideogram-4.md): JSON caption schema and verifier, musubi LoRA gotchas, reference vs ComfyUI vs musubi inference, outside training evidence, memory/speed, pitfalls
+- [Ideogram 4.6 Dev](notes/models/ideogram-4-6.md): single DiT, CFG-free 12 steps, reference editing + Snapback, same JSON captions; trainers (no musubi yet), official vs community recipe, training adapter, license
 
 ## Practices
 See [notes/practices/README.md](notes/practices/README.md).
@@ -32,6 +33,7 @@ See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newes
 ## Runs (research records)
 Immutable source records under [runs/](runs/), one directory per run.
 
+- [2026-12-15 Ideogram 4.6 Dev](runs/2026-12-15-ideogram-4-6/01-synthesis.md) · new model, not a drop-in: retrain (ai-toolkit/diffusers; musubi none), adapter A/B, edit for local fixes only · well-supported (what it is), uncertain (recipe) · 2026-12-15 · standard run
 - [2026-12-15 EMA and timestep bias](runs/2026-12-15-ema-timestep-bias/01-synthesis.md) · EMA: no shown gain for diffusion style LoRAs, no-op at an LR minimum (ours); timestep bias: style-at-high-noise evidence contested, ai-toolkit's 'style' is a low-noise bias; one logsnr arm proposed · well-supported (EMA), contested (timesteps) · 2026-12-15 · standard run
 - [2026-12-12 Style LoRA peak then fade](runs/2026-12-12-style-lora-peak-then-fade/01-synthesis.md) · why transfer spikes then fades: content-bound learning, batch-1 noise read through ~7x asymmetric CFG, bounded LoRA reach; musubi code facts · well-supported (frame, code), uncertain (cause of our spike) · 2026-12-12 · standard run
 - [2026-12-08 Ideogram 4 LoRA community findings](runs/2026-12-08-ideogram4-lora-community-findings/01-synthesis.md) · outside settings (no outcomes), trainer defaults, reference vs ComfyUI vs musubi inference; 1.004 start is musubi's, not the reference's · well-supported (code), uncertain (settings) · 2026-12-08 · standard run

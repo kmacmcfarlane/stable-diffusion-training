@@ -1,6 +1,6 @@
 ---
 run: 2026-12-15-ideogram-4-6
-status: RUNNING
+status: DONE
 intensity: standard
 staging: <scratchpad>/research/2026-12-15-ideogram-4-6
 item: spike-evaluate-ideogram-4-6-dev-as-the-l-9f6f
@@ -21,3 +21,4 @@ item: spike-evaluate-ideogram-4-6-dev-as-the-l-9f6f
 - 2026-12-15T06:39:13Z i2 DONE staging i2-training.md ~200 lines 22 sources; 8 could-not-verify. All 3 lanes in. GAP GATE: none launched (gaps noted: adapter construction, raw code line refs) — threads not pulled reported to operator
 - 2026-12-15T06:40:43Z SCANNED 0 hold 1 flag (i1:87 judged benign); VERIFIED gate PASS, 13 sampled 11/2/0/0/0
 - 2026-12-15T06:40:47Z sheet check: TALLY sampled 13, supported 9, partial 2, contradicted 0, not_found 0, unreachable 2 (demoted 2: opened-elsewhere); gate PASS. dispatch: synthesis general-purpose opus
+- 2026-12-15T06:46:42Z SYNTHESIS DONE; LANDED kb: run record + new model note notes/models/ideogram-4-6.md
