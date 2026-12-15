@@ -24,6 +24,7 @@ See [notes/practices/README.md](notes/practices/README.md).
 ## Experiments
 See [notes/experiments/README.md](notes/experiments/README.md) (dated log, newest first). Latest:
 
+- [2026-12-15 Ideogram 4 LoRA series r11-r15](notes/experiments/2026/2026-12-15-ideogram4-lora-series-r11-r15.md): cosine minima repeatable; keeper 1.2e-4 / 4×400 / floor 1% / 1456 / step 1650 (E1)
 - [2026-12-12 Ideogram 4 LoRA series r02-r10](notes/experiments/2026/2026-12-12-ideogram4-lora-series-r02-r10.md): prompt in the dataset's voice; best so far 2e-4 @1000, strength 0.75-1.0 (E2)
 - [2026-12-07 Ideogram 4 LoRA r01](notes/experiments/2026/2026-12-07-ideogram4-lora-r01.md)
 - [2026-12-07 Ideogram 4 caption prompt series, v1 → v3.2](notes/experiments/2026/2026-12-07-ideogram4-caption-prompt-series.md)

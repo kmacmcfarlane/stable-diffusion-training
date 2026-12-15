@@ -141,6 +141,12 @@ Formats are in [references/formats.md](references/formats.md). Read it before pr
 - Launching on an inferred go: questions or future phrasing are not approval. A training run
   launches only on the operator's `go r<NN>` (operator rule, 2026-12-13); the wider decision
   model is pending the operator's decision.
+- Reporting a peer's read of images you haven't looked at: the sampler once described a sheet it
+  hadn't opened (the sheet was blank). View the key sheets yourself before reporting a verdict.
+- Viewer sliders start at their first value (CFG 1 sorts before 7): tell the operator which slider
+  value holds the images, or the study looks empty.
+- Rendering a study subset: the sampler's job API renders whole studies, so decision-first slices
+  run in a small helper study and are copied into the library study.
 - Judging on a pipeline the operator does not use: decisions made on trainer-side samples had
   to be redone in ComfyUI.
 - Pipeline divergence: check a new inference path against the model's reference
