@@ -7,6 +7,8 @@ title metrics use the title study only). Per metric and CFG:
   spearman_strict  the same on the strictly stated verdicts only
   auc            P(metric of an overbaked/unusable cell > metric of a best/keeper cell)
                  (0.5 = no separation, < 0.5 = separates in the other direction)
+  auc_s1         the same on strength-1.0 cells only (removes the strength confound)
+  within_run_up  share of (best, bad) cell pairs inside one run where bad > best
   mono_up/down   share of (run, step, cfg, prompt, seed) with all three thorough strengths where
                  the metric rises (falls) strictly from 0.75 to 1.0 to 1.25
   rho_strength   Spearman of the metric with strength over all LoRA renders
@@ -99,6 +101,21 @@ def monotone(df, metric):
     return (up / n if n else np.nan), (down / n if n else np.nan), n
 
 
+def within_run(cells):
+    """Share of (best cell, overbaked/unusable cell) pairs inside one run where bad > best.
+
+    Removes between-run offsets (LR, resolution); only runs with both kinds of cell count."""
+    up = n = 0
+    for _, g in cells.groupby("run"):
+        good = g.loc[g["ext"] == 1, "v"].dropna().to_numpy()
+        bad = g.loc[g["ext"] >= 2, "v"].dropna().to_numpy()
+        for b in bad:
+            for x in good:
+                n += 1
+                up += b > x
+    return (up / n if n else np.nan), n
+
+
 def correlate(df, metrics, studies_mask, label_col="label_ext"):
     rows = []
     sub = df[studies_mask & (~df["is_base"])]
@@ -114,8 +131,12 @@ def correlate(df, metrics, studies_mask, label_col="label_ext"):
             a, n_good, n_bad = auc(cells["v"].to_numpy(float), cells["ext"].to_numpy(float))
             rs, _ = spearman(s["strength"].to_numpy(float), s[m].to_numpy(float))
             up, down, n_mono = monotone(s, m)
+            w_up, n_w = within_run(cells)
+            c1 = cells[cells["strength"] == 1.0]  # strength held fixed: no strength confound
+            a1, n1g, n1b = auc(c1["v"].to_numpy(float), c1["ext"].to_numpy(float))
             rows.append(dict(metric=m, cfg=cfgv, spearman_ext=rho_e, n_ext=n_e, spearman_strict=rho_s,
                              n_strict=n_s, auc_bad_vs_best=a, n_best=n_good, n_bad=n_bad,
+                             auc_s1=a1, n_best_s1=n1g, n_bad_s1=n1b, within_run_up=w_up, n_within=n_w,
                              rho_strength=rs, mono_up=up, mono_down=down, n_mono=n_mono,
                              n_renders=int(s[m].notna().sum())))
     import pandas as pd
@@ -144,7 +165,7 @@ def plots(df, tr, best, out: Path):
     import matplotlib.pyplot as plt
     out.mkdir(parents=True, exist_ok=True)
     files = []
-    sq = df[(~df["is_base"]) & (~df["study"].isin(TITLE_STUDIES))]
+    sq = df[(~df["is_base"]) & (df["study"] == "i4-psyart-thorough")]  # one prompt set, no study mixing
     runs = sorted(sq["run"].unique())
     colours = dict(zip(runs, plt.get_cmap("tab10").colors))
     for cfgv in sorted(sq["cfg"].unique()):
@@ -167,7 +188,8 @@ def plots(df, tr, best, out: Path):
                 ax.set_xlabel("step")
                 ax.grid(alpha=0.3)
             axes.flat[0].legend(fontsize=7)
-            fig.suptitle(f"image metrics vs step, cfg {cfgv:g}, strength {strength:g} (star = operator's best)")
+            fig.suptitle(f"thorough study: metric mean vs step, cfg {cfgv:g}, strength {strength:g} "
+                         "(star = operator's best)")
             fig.tight_layout()
             f = out / f"metrics_vs_step_cfg{cfgv:g}_s{strength:g}.png"
             fig.savefig(f, dpi=90)
@@ -236,7 +258,7 @@ def main(cfg: Config, runs):
         if base["study"].isin(TITLE_STUDIES).any() else np.nan,
     )
     cols = ["metric", "cfg", "spearman_ext", "n_ext", "spearman_strict", "n_strict", "auc_bad_vs_best",
-            "n_best", "n_bad", "rho_strength", "mono_up", "mono_down", "n_mono"]
+            "n_best", "n_bad", "auc_s1", "n_best_s1", "n_bad_s1", "within_run_up", "n_within", "rho_strength", "mono_up", "mono_down", "n_mono"]
     txt = [
         "# Phase 2 sample telemetry: metrics vs operator verdicts (auto-generated)",
         "",

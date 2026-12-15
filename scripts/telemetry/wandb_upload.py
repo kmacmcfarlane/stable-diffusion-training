@@ -6,12 +6,13 @@ Credentials come from the host's W&B login (netrc / settings); nothing is printe
 The training runs already logged up to their last step, so telemetry uses its own x-axes:
   lora/step  + lora/*   per save: delta_norm, norm_<block>, top1_share, top5_share, effective_rank, cos_prev
   eval/step  + eval/*   per checkpoint: image-metric means split by strength and CFG,
-                        e.g. eval/csd_delta_s1.0_cfg7
+                        e.g. eval/csd_delta_s1.00_cfg7
 plus one wandb.Table per study (the summary CSV with an empty operator_verdict column).
 
 Target: the run whose display name equals the training run name, resumed with resume="must".
 If that fails, a sibling run '<run>-telemetry' in the same project and group is created.
 Re-running appends duplicate points (W&B has no upsert): upload once per run after the pass.
+A run whose W&B state is still 'running' (trainer writing) is skipped.
 """
 from __future__ import annotations
 
@@ -55,7 +56,7 @@ def eval_points(df) -> dict:
             d = pts.setdefault(int(step), {})
             for key, col in metrics.items():
                 if col in grp and grp[col].notna().any():
-                    d[f"eval/{key}_s{s:.2f}".rstrip("0").rstrip(".") + f"_cfg{c:g}"] = float(grp[col].mean())
+                    d[f"eval/{key}_s{s:.2f}_cfg{c:g}"] = float(grp[col].mean())
     return pts
 
 
@@ -83,6 +84,9 @@ def main(cfg: Config, runs, dry_run=False):
                 log(f"  eval/step {step}: {sorted(pts[step])[:6]} ...")
             continue
         target = find_run(api, entity, project, run)
+        if target is not None and target.state == "running":
+            log(f"  {run}: W&B run is still running (trainer is writing); skipped, re-run after training")
+            continue
         used = None
         wr = None
         if target is not None:
@@ -108,8 +112,8 @@ def main(cfg: Config, runs, dry_run=False):
         for step in sorted(pts):
             wandb.log({"eval/step": step, **pts[step]})
         for f in sorted((cfg.data_root / "summary" / run).glob("*.csv")):
-            s = pd.read_csv(f)
-            s["operator_verdict"] = ""
+            s = pd.read_csv(f).copy()
+            s = s.assign(operator_verdict="")
             wandb.log({f"telemetry/{f.stem}": wandb.Table(dataframe=s)})
         wr.summary["telemetry_metrics_version"] = str(df["metrics_version"].iloc[0]) if df is not None else ""
         wr.finish()

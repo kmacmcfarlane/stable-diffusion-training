@@ -144,6 +144,11 @@ def main(argv=None):
         if m:
             files.append((int(m.group(1)), f))
     files.sort()
+    if a.out.is_file() and files:
+        old = pd.read_parquet(a.out)
+        if sorted(old["step"]) == [st for st, _ in files]:
+            print(f"{a.lora_dir.name}: {len(files)} saves already in {a.out}, skipping")
+            return
     rows, prev = [], None
     run = a.lora_dir.name
     for step, f in files:
