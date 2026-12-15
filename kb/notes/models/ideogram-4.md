@@ -144,6 +144,8 @@ compositional_deconstruction
       drift appears with the high-noise-only arm too. So style and drift share the high-noise band: a low-noise-only
       LoRA cannot keep the style without the drift, and a high-noise-biased training arm should bind style faster but
       may also drift more [E2, 24 images, agent- and sampler-viewed; harness pixel-identical to production renders].
+      A follow-up with the LoRA at 0.6 or 0.8 on steps 1-5 and 1.0 after: crowding follows the high-noise strength
+      (0.6 → one figure, like strength 0.6 everywhere but with more finish); face drift survives at 0.6 [E2, 12 images].
       - Shown only for 300-step, single-reference LoRAs on FLUX/SD3.5 [E4]; untested on Ideogram 4.
       - Risk: copying composition [E4, T-LoRA]. A milder setting: `--logit_mean -4` (25% below -6).
   - **Diagnostics.** `--log_loss_stats` and `--log_grad_metrics` exist.
