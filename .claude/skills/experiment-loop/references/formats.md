@@ -266,3 +266,7 @@ Version a training set as `<images version>+<captions version>+<recipe>`, e.g. `
 Image versions follow the operator's own dataset tags. Write a manifest per version under
 `<dataset>/manifests/` (JSON: every image and caption file with its sha256, plus a manifest hash), and cite it on
 every run note and LoRA card. A change to images, captions or recipe is a new version.
+
+**Run and output names carry the dataset version** (operator rule, 2026-12-15): end every new run name, and so its
+LoRA folder, checkpoint files and W&B run, with `-ds-<images version>`, e.g. `r16-phrase1-cos4f-lr1.2e-4-seed7-1456-ds-v0.3`.
+Shipped LoRA file names carry it too (`…-ds-v0.3.safetensors`). Earlier runs (r01-r15) are all `ds-v0.3`.
