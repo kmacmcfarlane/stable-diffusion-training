@@ -138,6 +138,12 @@ compositional_deconstruction
         [peak-then-fade](../practices/peak-then-fade.md) mechanism 3).
       - It moves draws below log-SNR -6 from 9.6% to 50%, and the lowest-noise half
         (log-SNR > 0) from 24% to 2.3% (computed, 1456 px).
+    - **Where our LoRA acts at inference (2026-12-15, r14@1650, strength 1.0, 20 steps, CFG 7→3):** applying the LoRA
+      only on the first 5 steps (σ 1.004→0.903) reproduces nearly the whole learned look, composition change
+      included; applying it only on steps 6-20 (or 9-20) stays near base (colour, glow, fine texture). Portrait identity
+      drift appears with the high-noise-only arm too. So style and drift share the high-noise band: a low-noise-only
+      LoRA cannot keep the style without the drift, and a high-noise-biased training arm should bind style faster but
+      may also drift more [E2, 24 images, agent- and sampler-viewed; harness pixel-identical to production renders].
       - Shown only for 300-step, single-reference LoRAs on FLUX/SD3.5 [E4]; untested on Ideogram 4.
       - Risk: copying composition [E4, T-LoRA]. A milder setting: `--logit_mean -4` (25% below -6).
   - **Diagnostics.** `--log_loss_stats` and `--log_grad_metrics` exist.
@@ -303,6 +309,7 @@ included).
 
 ## History
 
+- 2026-12-15: inference split test (LoRA on high- vs low-noise steps only): style and identity drift both form at high noise [E2].
 - 2026-12-14: added the 2026-06 ai-toolkit style-LoRA guide (E5) to outside evidence.
 
 - 2026-12-07: created from this repo's Ideogram 4 spike (recon, VRAM probe, captioning rounds,
