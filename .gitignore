@@ -13,3 +13,5 @@ Thumbs.db
 *~
 /.work-items/
 /.run-notes/
+__pycache__/
+*.pyc
