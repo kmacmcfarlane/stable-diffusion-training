@@ -222,3 +222,17 @@ no model card) [E3 file]:
 
 - 2026-12-15: created from [run 2026-12-15-ideogram-4-6](../../runs/2026-12-15-ideogram-4-6/01-synthesis.md)
   (3 lanes; verifier gate PASS, 13 sampled: 9 supported, 2 partial, 2 unreachable on sheet defects).
+
+## Measured on our setup (2026-12-15, ComfyUI v0.49.1, 96 GB workstation GPU shared with a training job) [E2]
+
+| | int8 convrot | bf16 |
+|---|---|---|
+| Peak VRAM (ComfyUI) | 24.4 GB | 40.7 GB |
+| Magic prompt off, per image | 32-34 s | 18-20 s |
+| Magic prompt on, per image | 220-314 s | 60-77 s |
+
+- bf16 is **faster** than int8 here, not only more precise (int8 dequantisation costs more than it saves on this card).
+- Magic off: int8 and bf16 give near-identical images per seed. Text rendering excellent on the template poster.
+- Magic on rewrites a long JSON caption into its own (~2.4k chars) and moved a visionary-art prompt toward a
+  more photographic, less ornate look; for hand-written JSON captions, run with magic off.
+- Edit (bf16, Snapback on): subject kept pixel-faithful, background replaced as instructed; 16 s (magic off), 28 s (on).
