@@ -74,7 +74,8 @@ Reports list what was done alone in a **Done alone** group, each with how to rev
    with W&B logging (credentials from the host's login, never in a command). Tell the sampler
    session before starting (VRAM). Then:
    - eager startup check until the run is confirmed taking steps
-     (`scripts/watch_run.sh startup <host> <run dir> <unit>`, as a background command);
+     (`scripts/watch_run.sh startup <host> <run dir> <unit>`, as a background command; the backend,
+     musubi or ai_toolkit, is detected from `job.yaml` in the run dir or given as a fifth argument);
    - a finish watcher until it ends or fails (`scripts/watch_run.sh done …`).
    Never edit a launch script while a run is executing it (bash reads scripts as it runs):
    change a copy and swap it in between runs.
