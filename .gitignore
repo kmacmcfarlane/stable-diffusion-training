@@ -17,3 +17,6 @@ __pycache__/
 *.pyc
 # training-card placeholders: host paths and private dataset strings (copy configs/local.example.yaml)
 /configs/local.yaml
+
+# Operator finished-work examples (private; never commit)
+/finished-work-examples/
