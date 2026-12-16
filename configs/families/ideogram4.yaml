@@ -1,0 +1,27 @@
+# Ideogram 4 family defaults (public, generic): the first layer of every card under
+# configs/projects/<project>/ideogram4/. Backend: musubi-tuner through the host launcher run.sh
+# (sdtrain/backends/musubi.py). Merge order and placeholders: configs/README.md.
+card: train-card/1
+family: ideogram4
+backend: musubi
+
+# Training parameters (per run: name, ref, lr, steps, seed are required in the run file).
+schedule:
+  type: constant                 # constant | cosine_restarts_floor (lr_schedules.CosineRestartsWarmupMinLR)
+warmup: 0
+timesteps: default
+caption_dropout: 0
+res: 1024
+batch: 1
+optimizer: adamw8bit
+rank: 32
+alpha: 32
+save_every: 250
+logging: []                      # logging-only trainer flags, e.g. [--log_grad_metrics]
+extra_args: []                   # any other trainer flags, appended last (no spaces inside one flag)
+
+footer: all linear targets, bf16, grad clip 1.0, model file, trainer commit
+
+naming:
+  default_res: 1024              # a run at another resolution carries -<res> in its name
+  ds_suffix_from_run: 16         # -ds-<dataset version> is required from r16 on (r01-r15 predate the rule)

@@ -1,4 +1,5 @@
-"""Unit tests for scripts/render_run.py (stdlib unittest + PyYAML).
+"""Unit tests for scripts/render_run.py, the shim over sdtrain (stdlib unittest + PyYAML).
+These are the musubi goldens: r14/r16 must render exactly as their plans launched them.
 
 Run: python3 -m unittest discover -s scripts/tests -v
 
@@ -17,7 +18,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import render_run as R  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RUNS = os.path.join(REPO, "configs", "ideogram4", "runs")
+CARDS = os.path.join(REPO, "configs", "projects", "psyart", "ideogram4")
+RUNS = {"r14": os.path.join(CARDS, "2026-12-14-cos4-floor-lr-dial", "r14.yaml"),
+        "r16": os.path.join(CARDS, "2026-12-15-keeper-reseed-r16", "r16.yaml")}
 
 R14_CMD = (
     "systemd-run --user --unit=i4-r14 --collect --working-directory=<runs> --setenv=RES=1456 "
@@ -75,7 +78,7 @@ warmup_steps=50 total_steps=1650 num_cycles=4 min_lr_ratio=0.01 --seed 42 --log_
 
 
 def card(run="r16", **over):
-    c = R.load_card(os.path.join(RUNS, f"{run}.yaml"))
+    c = R.load_card(RUNS[run])
     return R.deep_merge(c, over)
 
 
@@ -185,7 +188,7 @@ class DiffTests(unittest.TestCase):
                 fh.write(R16_CARD)
             with open(bad, "w") as fh:
                 fh.write(R16_CARD.replace("| **Seed** | **42** |", "| **Seed** | **7** |"))
-            run = os.path.join(RUNS, "r16.yaml")
+            run = RUNS["r16"]
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(R.main([run, "--local", local, "--diff", good]), 0)
                 self.assertEqual(R.main([run, "--local", local, "--diff", bad]), 1)

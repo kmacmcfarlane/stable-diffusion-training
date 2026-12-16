@@ -1,0 +1,25 @@
+# psyart on Ideogram 4: the host launcher run.sh (project-specific: it assembles this project's captions).
+launcher:
+  script: <runs>/run.sh
+  working_directory: <runs>      # must resolve to an absolute path (queued units start in $HOME)
+  unit_prefix: i4                # systemd unit = <unit_prefix>-r<NN>
+  md5: 73d0b755                  # the run.sh these cards were checked against
+  # What run.sh hard-codes. Seed, rank/alpha and optimizer can be overridden through EXTRA
+  # (argparse keeps the last value); the rest need a launcher change, so a card that differs fails.
+  hardcoded:
+    seed: 42
+    rank: 32
+    alpha: 32
+    optimizer: adamw8bit
+    batch: 1
+    captions_version: v3.2
+    timesteps: default
+    caption_dropout: 0
+    wandb_project: ideogram4-psyart
+
+# Trainer-side sample grids (a rough signal only; real review is in ComfyUI). A GRID_EVERY this
+# large means no step grids during training.
+trainer_grids:
+  grid_every: 100000000
+  seeds: "1 2 3"
+  seed_args: --per-prompt-seeds

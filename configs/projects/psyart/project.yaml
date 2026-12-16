@@ -1,0 +1,16 @@
+# The psyart project: an art-style LoRA (trigger inside the JSON captions) trained on one image set across
+# model families. Second layer of every card under this folder. Private strings are <placeholders> filled
+# from configs/local.yaml.
+dataset:
+  id: <dataset>
+  version: v0.3                  # images version; run names end with -ds-<version>
+  images: 225
+
+captions:
+  recipe: phrase                 # caption assembly recipe (musubi: run.sh RECIPE argument)
+  version: v3.2
+  aesthetics: <aesthetics>       # caption assembly inputs (musubi: run.sh AESTHETICS / ART_STYLE arguments)
+  art_style: <art_style>
+
+wandb:
+  project: ideogram4-psyart      # one W&B project for every family: run ids (r17, r18 …) are global
