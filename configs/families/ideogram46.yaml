@@ -1,6 +1,8 @@
 # Ideogram 4.6 Dev family defaults (public, generic): the first layer of every card under
 # configs/projects/<project>/ideogram46/. Backend: ai-toolkit, arch ideogram4.6 (sdtrain/backends/ai_toolkit.py);
 # what each setting maps to in ai-toolkit, with source evidence: sdtrain/README.md § ai-toolkit.
+# Defaults match the Ideogram 4 / musubi keeper path (r14) where ai-toolkit's own defaults differ: buckets,
+# LoRA layers and timestep sampling (README § Parity with musubi).
 card: train-card/1
 family: ideogram46
 backend: ai_toolkit
@@ -8,8 +10,10 @@ backend: ai_toolkit
 schedule:
   type: constant                 # constant | cosine_restarts_floor (lr_schedules.CosineRestartsWarmupMinLR)
 warmup: 0
-timesteps: linear                # train.timestep_type; ai-toolkit's UI default for this arch (uniform t)
-timestep_bias: balanced          # train.content_or_style: balanced | style (low noise) | content (high noise)
+timesteps: ideogram4_shift       # ideogram4_shift (musubi parity: logit(t) ~ N(0.5·ln(pixels/512²), 1.5²), registered
+                                 # by the sdtrain entry) | ai-toolkit's own: linear (its UI default) | sigmoid | shift | …
+timestep_bias: balanced          # train.content_or_style: balanced | style (low noise) | content (high noise);
+                                 # ideogram4_shift needs balanced
 caption_dropout: 0               # datasets[0].caption_dropout_rate (the base samples CFG-free; >0 only for CFG use)
 res: 1024
 batch: 1
@@ -18,9 +22,15 @@ rank: 32
 alpha: 32                        # must equal rank: PEFT-format LoRAs force alpha = rank
 save_every: 250
 grad_clip: 1.0
+exclude_layers: [adaln_modulation]  # network_kwargs.ignore_if_contains; musubi's Ideogram 4 LoRA excludes it too
 adapter: true                    # training adapter (assistant LoRA), live while training, off while sampling
 base_precision: bf16             # bf16 | convrot8 (int8; not needed at 96 GB)
-cache_text_embeddings: false     # true unloads the text encoder but disables caption dropout
+cache_text_embeddings: true      # unloads the text encoder (VRAM); cache in <dataset>/_t_e_cache (~100 MB per
+                                 # image at ~940 tokens); no caption dropout while true (refused)
+
+dataset:
+  scale: 3.0                     # datasets[].scale: ai-toolkit never upscales into a bucket; ×3 lifts every image
+                                 # (smallest ~500² area) to the res² bucket as musubi does (bucket_no_upscale false)
 
 ai_toolkit:
   dir: <ai_toolkit>              # the ai-toolkit folder (working directory; venv/bin/python inside)
@@ -39,7 +49,7 @@ ai_toolkit:
     WANDB_BASE_URL: <wandb_base_url>
   refuse_if_active: []
 
-footer: all linear layers of the DiT blocks, bf16 base and LoRA, grad clip 1.0, model folder, trainer commit
+footer: grad clip 1.0, bf16 LoRA weights
 
 naming:
   model_tag: i46                 # run names start r<NN>-i46-…

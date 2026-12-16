@@ -50,7 +50,7 @@ def backend_of(card: dict):
 
 def rows_for(card: dict) -> tuple:
     rows = list(ROWS)
-    extra = family_of(card).extra_rows
+    extra = tuple(getattr(backend_of(card), "EXTRA_ROWS", ())) + tuple(family_of(card).extra_rows)
     if extra:
         rows[-1:-1] = list(extra)  # before Logging
     return tuple(rows)

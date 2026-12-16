@@ -22,6 +22,7 @@ sdtrain/
     naming.py       the run naming rule (r<NN>-…-cos4f-lr…-seed…-<res>[-<family tags>]-ds-<version>)
     schedules.py    schedule shape and the minima-on-save-grid rule
     lr_schedules.py the LR schedules themselves (self-contained: the host may copy it as lr_schedules.py)
+    timesteps.py    musubi's ideogram4_shift timestep distribution (self-contained; used by the ai-toolkit entry)
     launch.py       systemd-run argv and quoting
     render.py       validate a card, card params table (formats.md order), dispatch to the backend
     diff.py         the launch gate against a frozen card in a plan or run note
@@ -83,7 +84,8 @@ systemd-run --user --unit=i46-r<NN> --collect --working-directory=<ai_toolkit> -
 ```
 
 The entry script does what `cd <ai_toolkit> && venv/bin/python run.py <job.yaml>` does (it runs ai-toolkit's
-own `run.py` in the same process) after three additions, so ai-toolkit's files stay untouched. Write the job
+own `run.py` in the same process) after four additions (our LR schedules, our timestep sampling, grad-norm
+logging, run bookkeeping), so ai-toolkit's files stay untouched. Write the job
 file before launching, e.g. `python3 -m sdtrain render <card> --only job | ssh <host> 'mkdir -p <run dir> &&
 cat > <run dir>/job.yaml'`, then diff the card and launch the rendered command. The training host needs this
 repo at `<sdtrain_repo>` at a commit that has the entry script.
@@ -133,7 +135,8 @@ folder. Re-check these after an ai-toolkit update.
 - `timesteps` → `train.timestep_type` (`toolkit/samplers/custom_flowmatch_sampler.py:111-230`): `linear` =
   uniform t over 1000 steps (ai-toolkit's UI default for `ideogram4.6`,
   `extensions_built_in/diffusion_models/ui.tsx:2674-2711`); `sigmoid` (TrainConfig default) concentrates on
-  mid noise; also `shift`, `lognorm_blend`, `weighted`.
+  mid noise; also `shift`, `lognorm_blend`, `weighted`. The family default is ours, `ideogram4_shift`
+  (job value `sdtrain_ideogram4_shift`): see § Parity with musubi.
 - `timestep_bias` → `train.content_or_style` (`BaseSDTrainProcess.py:1271-1316`): `balanced` draws a uniform
   index; `style` biases toward low noise (index `(1 - u³)·1000` into the descending timesteps), `content`
   toward high noise. Our Ideogram 4 finding that a style LoRA acts at high noise makes `style` a lever to test,
@@ -156,6 +159,44 @@ folder. Re-check these after an ai-toolkit update.
   `552`), e.g. `r18-…-ds-v0.3_000000450.safetensors`, plus the final `<run>.safetensors`. ai-toolkit deletes
   saves beyond `max_step_saves_to_keep` (the family sets 1000). musubi names files `<run>-step<8 digits>`, so
   sampler templates and scripts that parse step numbers need the ai-toolkit form too.
+
+### Parity with musubi (Ideogram 4 keeper path)
+
+ai-toolkit's defaults differ from what musubi did for the Ideogram 4 keeper (r14) in three places that change
+what is trained; the `ideogram46` family sets all three back to musubi's behaviour. Checked on the training
+host on CPU (no GPU, no training) with ai-toolkit's own code and venv.
+
+- **Buckets (`dataset.scale` → `datasets[].scale`).** musubi resized every image into a ~res² bucket
+  (`bucket_no_upscale` false). ai-toolkit never upscales: `toolkit/buckets.py:23` caps the target at the image's
+  own area, so small images train small. `datasets[].scale` (`toolkit/config_modules.py:960`) multiplies the
+  image size before bucketing (`toolkit/dataloader_mixins.py:323-358`). The family sets 3.0: the project dataset's
+  smallest image is ~500² in area, so ×3 lifts all 225 into ~1456² buckets (dry run with
+  `get_bucket_for_image_size`: at scale 1, 144 buckets with sqrt(area) 500-1456, median 1203; at scale 3,
+  48 aspect buckets all with sqrt(area) 1449-1456, 47 of them 1456×1456). Images already larger are scaled
+  down to the bucket as before.
+- **LoRA layers (`exclude_layers` → `network.network_kwargs.ignore_if_contains`).** musubi's Ideogram 4 LoRA
+  excludes `adaln_modulation` (`networks/lora_ideogram4.py:32-33`); ai-toolkit targets every linear layer of
+  the DiT blocks (`toolkit/lora_special.py:524`, kwargs passed at `jobs/process/BaseSDTrainProcess.py:1921,1971`).
+  Instantiating `LoRASpecialNetwork` on the 4.6 DiT (meta device): 204 modules by default (qkv, o, w1, w2, w3,
+  adaln_modulation × 34 blocks), 170 with the exclusion, the same 170 as the shipped musubi v0.3 LoRA.
+- **Timesteps (`timesteps: ideogram4_shift`).** musubi's Ideogram 4 trainer defaults to `ideogram4_shift`
+  (`training/timesteps.py:12-34`): per sample, `t = sigmoid(0.5·ln(pixels/512²) + 1.5·z)`, t the noise level,
+  pixels from the latent token grid (16 px per token), clamped to musubi's t_min / t_max. ai-toolkit has no
+  such type. The entry script wraps `CustomFlowMatchEulerDiscreteScheduler.set_train_timesteps`, which
+  `BaseSDTrainProcess.py:1184-1213` calls every step with the batch latents, and fills the 1000 train
+  timesteps with fresh draws of `1000·t` (sorted descending); the `balanced` index draw
+  (`BaseSDTrainProcess.py:1299-1316`) then picks one, so each step's t comes from musubi's distribution.
+  `add_noise` and the Ideogram model read `timestep/1000` as t (`custom_flowmatch_sampler.py:95-104`,
+  `ideogram4.py:452`). Other index biases (`style` / `content`) would distort it and are refused with
+  `ideogram4_shift`. At 1456²: 76% of draws have t > 0.5 and 5% t < 0.2 (host check through the real scheduler,
+  20 000 steps: 75.8% / 5.0%); at 512² the median is 0.5. `linear` stays selectable per card.
+- **Text cache (`cache_text_embeddings: true`).** Not a parity gap but VRAM: the Qwen3-VL encoder is unloaded
+  after caching. The cache is written into the dataset folder (`<dataset>/_t_e_cache/`,
+  `toolkit/dataloader_mixins.py:2397`), about 100 MB per image at ~940 tokens; caption dropout is refused
+  while it is on.
+
+Still different from musubi: AdamW 8-bit eps (below), the training adapter (4.6 only), LoRA file format and key
+names (§ (d)), W&B key names (§ (b)).
 
 ### Other settings and differences from musubi
 

@@ -73,11 +73,16 @@ def facts(key: str, value: str) -> dict:
         return {"seed": sorted(int(x) for x in n) if n else None}
     if key == "logging":
         return {"flags": sorted(set(re.findall(r"--[\w-]+", raw)))}
+    if key == "layers":
+        m = re.search(r"\bexcept\s+(.+)$", v)
+        return {"excluded": sorted(x.strip() for x in m.group(1).split(",")) if m else []}
+    if key == "text_cache":
+        return {"text_cache": "cached" if "cached" in low else ("live" if "live" in low else None)}
     if key == "adapter":
         on = re.match(r"(on|yes|true)\b", low)
         off = re.match(r"(off|no|false|none)\b", low)
         return {"adapter": "on" if on else ("off" if off else None)}
-    return {key: first}  # caption_dropout, res, batch, save_every
+    return {key: first}  # caption_dropout, res, res_scale, batch, save_every
 
 
 def _same(a, b) -> bool:

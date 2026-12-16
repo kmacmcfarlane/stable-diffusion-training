@@ -16,7 +16,13 @@ What it adds before handing over to ai-toolkit's own run.py (same process, so ev
 2. Grad metrics: ai-toolkit discards accelerator.clip_grad_norm_'s result. The wrapper logs musubi's
    --log_grad_metrics keys (grad/norm = total L2 before clipping, grad/mean_norm, grad/max) to W&B on the
    same step as ai-toolkit's learning_rate and loss/loss.
-3. Run bookkeeping like the musubi launcher: run.log in the run dir (an old one is moved aside), lines
+3. Timestep sampling: `train.timestep_type: sdtrain_ideogram4_shift` is musubi's ideogram4_shift
+   (sdtrain/core/timesteps.py): it wraps CustomFlowMatchEulerDiscreteScheduler.set_train_timesteps, which
+   BaseSDTrainProcess calls every step with the batch latents, and fills the scheduler's 1000 train timesteps
+   with fresh draws of 1000·t, t = sigmoid(0.5·ln(pixels/512²) + 1.5·z), pixels from the latent grid
+   (16 px per token). The `balanced` index sampler then picks one of them: a draw from musubi's distribution.
+   Other timestep types go to ai-toolkit unchanged; stock ai-toolkit raises on ours.
+4. Run bookkeeping like the musubi launcher: run.log in the run dir (an old one is moved aside), lines
    `=== <time> start|train|DONE|FAILED <name>`, a DONE or FAILED file, the W&B key from ~/.netrc for
    WANDB_BASE_URL's host (never printed), and an optional refusal while a GPU-sharing unit is active.
    DONE needs the final LoRA file; a stopped or crashed job is FAILED.
@@ -42,6 +48,7 @@ if sys.path and os.path.abspath(sys.path[0] or os.getcwd()) == HERE:
     sys.path.pop(0)  # never shadow ai-toolkit modules with this folder's files
 
 SCHEDULERS = ("sdtrain_cosine_restarts_warmup_min_lr", "sdtrain_constant")
+TIMESTEP_TYPES = ("sdtrain_ideogram4_shift",)
 
 
 def say(msg: str) -> None:
@@ -86,6 +93,47 @@ def register_schedulers() -> None:
         loaded.get_lr_scheduler = get_lr_scheduler
 
 
+def register_timesteps() -> None:
+    """Teach ai-toolkit's flow-match scheduler our timestep types (see the module docstring, point 3)."""
+    import toolkit.samplers.custom_flowmatch_sampler as cfs
+
+    if REPO not in sys.path:
+        sys.path.append(REPO)
+    from sdtrain.core import timesteps as T
+
+    cls = cfs.CustomFlowMatchEulerDiscreteScheduler
+    original = cls.set_train_timesteps
+    if getattr(original, "sdtrain", False):
+        return
+    first = []
+
+    def set_train_timesteps(self, num_timesteps, device, timestep_type="linear", latents=None, patch_size=1):
+        if timestep_type not in TIMESTEP_TYPES:
+            return original(self, num_timesteps, device, timestep_type=timestep_type, latents=latents,
+                            patch_size=patch_size)
+        import torch
+
+        if latents is None:
+            raise ValueError(f"{timestep_type} needs the batch latents to size its distribution")
+        if getattr(self, "fixed_train_sigmas", None) is not None:
+            raise ValueError(f"{timestep_type} cannot be used with fixed_train_sigmas")
+        grid_h, grid_w = int(latents.shape[-2]), int(latents.shape[-1])
+        pixels = T.pixels_for_grid(grid_h, grid_w)
+        u = torch.rand((num_timesteps,), dtype=torch.float64)  # seeded like the rest of training
+        t = T.torch_t(u, pixels).float()
+        timesteps, _ = torch.sort(t * 1000.0, descending=True)
+        self.timestep_type = timestep_type
+        self.timesteps = timesteps.to(device=device)
+        if not first:
+            first.append(True)
+            print(f"timestep_type {timestep_type}: grid {grid_h}x{grid_w} -> {pixels} px, logit mean "
+                  f"{T.mean_for_pixels(pixels):.3f}, std {T.STD}", flush=True)
+        return self.timesteps
+
+    set_train_timesteps.sdtrain = True
+    cls.set_train_timesteps = set_train_timesteps
+
+
 def grad_metrics(params) -> dict:
     """musubi's collect_grad_metrics: total L2 norm, mean per-parameter norm, max |element|."""
     import torch
@@ -126,7 +174,9 @@ def read_job(path: str) -> dict:
         job = yaml.safe_load(fh)
     proc = job["config"]["process"][0]
     return {"name": job["config"]["name"], "save_root": os.path.join(proc["training_folder"], job["config"]["name"]),
-            "scheduler": proc.get("train", {}).get("lr_scheduler")}
+            "scheduler": proc.get("train", {}).get("lr_scheduler"),
+            "timestep_type": proc.get("train", {}).get("timestep_type"),
+            "arch": proc.get("model", {}).get("arch", "")}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -168,6 +218,11 @@ def main(argv: list[str] | None = None) -> int:
         return fail(2, f"run dir {args.run_dir} is not named after the job ({name})", name)
     if job["scheduler"] in SCHEDULERS:
         print(f"lr_scheduler {job['scheduler']}: sdtrain schedule (sdtrain/core/lr_schedules.py)", flush=True)
+    if job["timestep_type"] in TIMESTEP_TYPES:
+        if not str(job["arch"]).startswith("ideogram4"):
+            return fail(2, f"timestep_type {job['timestep_type']} is defined for Ideogram 4 latents, not arch "
+                           f"{job['arch']!r}", name)
+        print(f"timestep_type {job['timestep_type']}: sdtrain sampling (sdtrain/core/timesteps.py)", flush=True)
     for unit in args.refuse_if_active:
         try:
             state = subprocess.run(["systemctl", "is-active", unit], capture_output=True, text=True).stdout.strip()
@@ -193,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     say(f"train {name}")
     try:
         register_schedulers()
+        register_timesteps()
         add_grad_logging()
         sys.argv = [run_py, args.job]
         runpy.run_path(run_py, run_name="__main__")

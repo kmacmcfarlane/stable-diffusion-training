@@ -1,6 +1,8 @@
 # r17: smoke run for the 4.6 pipeline (VRAM, s/step, LoRA file and keys, W&B keys, run markers).
 # As r18 but 40 steps saved every 20. The schedule is warm-up 20 + one cosine cycle to the 1% floor, so the
-# warm-up, the floor and the save-grid alignment all show in W&B. Plan 2026-12-16-ideogram46-first-run.
+# warm-up, the floor and the save-grid alignment all show in W&B. Also checks the parity defaults on the GPU:
+# 1456² buckets in the log, 170 LoRA modules (no adaln_modulation keys in the file), the ideogram4_shift line,
+# the text cache in the dataset folder. Plan 2026-12-16-ideogram46-first-run.
 name: r17-i46-smoke-cos1f-lr1e-4-seed7-1456-adapter-ds-v0.3
 ref: r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3
 lr: "1e-4"

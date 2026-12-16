@@ -7,7 +7,9 @@ Run: python3 -m unittest discover -s sdtrain/tests -v
 (on the training host with ai-toolkit's venv python, the torch cases run too)
 """
 import copy
+import math
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -18,6 +20,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, REPO)
 from sdtrain.backends import ai_toolkit_entry as E  # noqa: E402
 from sdtrain.core import lr_schedules as L  # noqa: E402
+from sdtrain.core import timesteps as T  # noqa: E402
 from sdtrain.core.card import CardError, card_layers, deep_merge, load_card, unsupported_keys  # noqa: E402
 from sdtrain.core.diff import diff  # noqa: E402
 from sdtrain.core.render import artifacts, launch_command, params_table, validate  # noqa: E402
@@ -46,8 +49,8 @@ R18_CMD = (
 
 R18_JOB = """\
 # ai-toolkit job rendered by sdtrain from card psyart/ideogram46/2026-12-16-ideogram46-first-run/r18; do not edit, re-render.
-# Run through sdtrain/backends/ai_toolkit_entry.py (registers sdtrain_cosine_restarts_warmup_min_lr, logs grad/*);
-# stock run.py refuses the scheduler name on purpose.
+# Run through sdtrain/backends/ai_toolkit_entry.py (registers sdtrain_cosine_restarts_warmup_min_lr and sdtrain_ideogram4_shift, logs grad/*);
+# stock run.py refuses these names on purpose.
 job: extension
 config:
   name: r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3
@@ -60,6 +63,9 @@ config:
       type: lora
       linear: 32
       linear_alpha: 32
+      network_kwargs:
+        ignore_if_contains:
+        - adaln_modulation
     save:
       dtype: bf16
       save_every: 50
@@ -71,6 +77,7 @@ config:
       cache_latents_to_disk: true
       resolution:
       - 1456
+      scale: 3.0
     train:
       batch_size: 1
       steps: 1651
@@ -79,7 +86,7 @@ config:
       train_text_encoder: false
       gradient_checkpointing: true
       noise_scheduler: flowmatch
-      timestep_type: linear
+      timestep_type: sdtrain_ideogram4_shift
       content_or_style: balanced
       optimizer: adamw8bit
       lr: 0.0001
@@ -92,7 +99,7 @@ config:
         step_offset: 1
       max_grad_norm: 1.0
       dtype: bf16
-      cache_text_embeddings: false
+      cache_text_embeddings: true
       disable_sampling: true
       skip_first_sample: true
     model:
@@ -232,7 +239,15 @@ class RefusalTests(unittest.TestCase):
         self.assertRefused(card("r18", adapter="yes"), "adapter must be true or false")
 
     def test_caption_dropout_without_cache_is_fine(self):
-        validate(card("r18", caption_dropout=0.05))
+        validate(card("r18", caption_dropout=0.05, cache_text_embeddings=False))
+
+    def test_parity_settings_refusals(self):
+        self.assertRefused(card("r18", timestep_bias="style"), "ideogram4_shift draws t itself")
+        self.assertRefused(card("r18", ai_toolkit={"arch": "flux"}), "defined for Ideogram 4 latents")
+        self.assertRefused(card("r18", dataset={"scale": 0}), "dataset.scale must be a number > 0")
+        self.assertRefused(card("r18", exclude_layers="adaln_modulation"), "exclude_layers must be a list")
+        self.assertRefused(card("r16", exclude_layers=["x"]), "not supported by family ideogram4.*exclude_layers")
+        validate(card("r18", timesteps="linear", timestep_bias="style"))  # ai-toolkit's own stay selectable
 
 
 class AiToolkitRenderTests(unittest.TestCase):
@@ -263,6 +278,26 @@ class AiToolkitRenderTests(unittest.TestCase):
         self.assertIn("lr_scheduler: sdtrain_constant\n      lr_scheduler_params:\n        step_offset: 1\n", job)
         self.assertIn("| **Training adapter** | off |", params_table(c))
 
+    def test_parity_defaults_render(self):
+        """musubi parity on 4.6: bucket upscaling, adaln_modulation excluded, ideogram4_shift, cached text."""
+        table = params_table(card("r18"))
+        for row in ("| Timestep sampling | ideogram4_shift (musubi parity), balanced |",
+                    "| Resolution scale | 3 |",
+                    "| LoRA layers | all linear layers of the DiT blocks except adaln_modulation |",
+                    "| Text embeddings | cached |",
+                    "Unchanged from r14-phrase1-cos4f-lr1.2e-4-seed7-1456: grad clip 1.0, bf16 LoRA weights."):
+            self.assertIn(row, table)
+        plain = card("r18", timesteps="linear", exclude_layers=[], cache_text_embeddings=False,
+                     dataset={"scale": 1.0})
+        job, table = artifacts(plain)["job"], params_table(plain)
+        self.assertIn("timestep_type: linear\n", job)
+        self.assertNotIn("network_kwargs", job)
+        self.assertIn("scale: 1.0\n", job)
+        self.assertIn("registers sdtrain_cosine_restarts_warmup_min_lr, logs", job)
+        self.assertIn("| Timestep sampling | linear, balanced |", table)
+        self.assertIn("| LoRA layers | all linear layers of the DiT blocks |", table)
+        self.assertIn("| Text embeddings | live encoder |", table)
+
     def test_convrot8_precision(self):
         job = artifacts(card("r18", base_precision="convrot8"))["job"]
         self.assertIn("quantize: true\n      qtype: convrot8\n      quantize_te: true\n      qtype_te: convrot8\n",
@@ -283,6 +318,20 @@ class AiToolkitDiffTests(unittest.TestCase):
         self.assertNotEqual(flipped, text)
         diffs, _ = diff(c, flipped, MAPPING)
         self.assertTrue(any(d.startswith("Training adapter: adapter card off != rendered on") for d in diffs), diffs)
+
+    def test_parity_rows_are_checked(self):
+        c = card("r18")
+        text = self.frozen(c, MAPPING)
+        for old, new, want in (("| Resolution scale | 3 |", "| Resolution scale | 1 |", "Resolution scale"),
+                               ("except adaln_modulation |", "|", "LoRA layers"),
+                               ("| Text embeddings | cached |", "| Text embeddings | live encoder |",
+                                "Text embeddings"),
+                               ("ideogram4_shift (musubi parity), balanced", "linear, balanced",
+                                "Timestep sampling")):
+            changed = text.replace(old, new)
+            self.assertNotEqual(changed, text, old)
+            diffs, _ = diff(c, changed, MAPPING)
+            self.assertTrue(any(d.startswith(want) for d in diffs), (want, diffs))
 
     def test_launch_line_change_blocks(self):
         c = card("r18")
@@ -332,6 +381,44 @@ class ScheduleOffsetTests(unittest.TestCase):
         opt2.step()
         c.step()
         self.assertEqual(opt2.param_groups[0]["lr"], 1e-4)
+
+
+class TimestepTests(unittest.TestCase):
+    """musubi's ideogram4_shift (training/timesteps.py): logit(t) ~ N(0.5·ln(pixels/512²), 1.5²)."""
+    PX_1456 = T.pixels_for_grid(91, 91)  # a 1456² image = 91×91 tokens of 16 px
+
+    def test_exact_shares_at_1456(self):
+        self.assertEqual(self.PX_1456, 1456 * 1456)
+        self.assertAlmostEqual(T.mean_for_pixels(self.PX_1456), math.log(1456 / 512), places=12)
+        self.assertAlmostEqual(T.share(self.PX_1456, above=0.5), 0.757, delta=0.002)
+        self.assertAlmostEqual(T.share(self.PX_1456, below=0.2), 0.0525, delta=0.002)
+        self.assertAlmostEqual(T.share(512 * 512, above=0.5), 0.5, places=12)  # 512² is the centre
+
+    def test_sampled_shares_at_1456(self):
+        rng = random.Random(7)
+        ts = [T.t_from_uniform(rng.random(), self.PX_1456) for _ in range(200_000)]
+        self.assertAlmostEqual(sum(t > 0.5 for t in ts) / len(ts), 0.76, delta=0.01)
+        self.assertAlmostEqual(sum(t < 0.2 for t in ts) / len(ts), 0.05, delta=0.005)
+        self.assertGreaterEqual(min(ts), T.LO)
+        self.assertLessEqual(max(ts), T.HI)
+
+    def test_musubi_reference_values(self):
+        # musubi tests/test_ideogram4_timesteps.py: u = 0.5 at a 32×32 grid gives sigmoid(0) = 0.5; at 64×64
+        # sigmoid(ln 2) = 2/3; clamp bounds from t_min / t_max.
+        self.assertAlmostEqual(T.t_from_uniform(0.5, T.pixels_for_grid(32, 32)), 0.5, places=9)
+        self.assertAlmostEqual(T.t_from_uniform(0.5, T.pixels_for_grid(64, 64)), 2 / 3, places=9)
+        self.assertAlmostEqual(T.t_from_uniform(0.0, T.pixels_for_grid(32, 32)), T.LO, places=12)
+        self.assertAlmostEqual(T.t_from_uniform(1.0, T.pixels_for_grid(256, 256)), T.HI, places=12)
+        self.assertGreater(T.t_from_uniform(0.0, self.PX_1456), T.LO)  # u is clamped to 1e-7 first
+
+    @unittest.skipUnless(HAVE_TORCH, "needs torch (run on the training host with ai-toolkit's venv)")
+    def test_torch_matches_scalar(self):
+        import torch
+
+        u = torch.rand(1000, dtype=torch.float64)
+        got = T.torch_t(u, self.PX_1456)
+        want = torch.tensor([T.t_from_uniform(x, self.PX_1456) for x in u.tolist()], dtype=torch.float64)
+        self.assertTrue(torch.allclose(got, want, atol=1e-9))
 
 
 class EntryTests(unittest.TestCase):
@@ -389,6 +476,55 @@ class EntryTests(unittest.TestCase):
             self.assertIn("no W&B credential", log)
             self.assertTrue(os.path.exists(os.path.join(jobs, "FAILED")))
             self.assertFalse(os.path.exists(os.path.join(jobs, "DONE")))
+
+    FAKE_TOOLKIT = {
+        "toolkit/__init__.py": "",
+        "toolkit/scheduler.py": "def get_lr_scheduler(name, optimizer, **kw):\n    return name\n",
+        "toolkit/samplers/__init__.py": "",
+        "toolkit/samplers/custom_flowmatch_sampler.py": (
+            "class CustomFlowMatchEulerDiscreteScheduler:\n"
+            "    def set_train_timesteps(self, num_timesteps, device, timestep_type='linear', latents=None,\n"
+            "                            patch_size=1):\n"
+            "        return 'theirs'\n"),
+        "accelerate.py": "class Accelerator:\n    def clip_grad_norm_(self, parameters, max_norm, norm_type=2):\n"
+                         "        return 0.0\n",
+        "torch.py": "class Tensor:\n    pass\n",
+        # run.py stands in for ai-toolkit's: reports whether our timestep patch is in place, writes the final LoRA
+        "run.py": (
+            "import os, sys, yaml\n"
+            "import toolkit.samplers.custom_flowmatch_sampler as cfs\n"
+            "S = cfs.CustomFlowMatchEulerDiscreteScheduler\n"
+            "print('PATCHED', getattr(S.set_train_timesteps, 'sdtrain', False), S().set_train_timesteps(5, 'cpu'))\n"
+            "job = yaml.safe_load(open(sys.argv[1]))\n"
+            "name = job['config']['name']\n"
+            "root = os.path.join(job['config']['process'][0]['training_folder'], name)\n"
+            "os.makedirs(root, exist_ok=True)\n"
+            "open(os.path.join(root, name + '.safetensors'), 'w').close()\n"),
+    }
+
+    def test_timestep_patch_is_applied_before_training_starts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            aitk = os.path.join(tmp, "ai-toolkit")
+            for rel, text in self.FAKE_TOOLKIT.items():
+                os.makedirs(os.path.dirname(os.path.join(aitk, rel)), exist_ok=True)
+                with open(os.path.join(aitk, rel), "w") as fh:
+                    fh.write(text)
+            jobs = os.path.join(tmp, "runs", R18)
+            os.makedirs(jobs)
+            job = os.path.join(jobs, "job.yaml")
+            with open(job, "w") as fh:
+                fh.write(R18_JOB.replace("<i46_loras>", os.path.join(tmp, "loras")))
+            env = {k: v for k, v in os.environ.items() if not k.startswith("WANDB_")}
+            env.update(HOME=tmp, WANDB_API_KEY="x")
+            rc = subprocess.run([sys.executable, os.path.join(REPO, "sdtrain", "backends", "ai_toolkit_entry.py"),
+                                 "--run-dir", jobs, job], cwd=aitk, env=env, capture_output=True, text=True)
+            with open(os.path.join(jobs, "run.log")) as fh:
+                log = fh.read()
+            self.assertEqual(rc.returncode, 0, log)
+            self.assertIn("timestep_type sdtrain_ideogram4_shift: sdtrain sampling", log)
+            self.assertIn("PATCHED True theirs\n", log)  # patched, and other types still reach ai-toolkit
+            self.assertLess(log.index(f"train {R18}"), log.index("PATCHED"))
+            self.assertTrue(os.path.exists(os.path.join(jobs, "DONE")))
 
     def test_wandb_key_from_netrc(self):
         with tempfile.TemporaryDirectory() as tmp:

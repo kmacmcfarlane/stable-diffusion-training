@@ -22,8 +22,10 @@ STEP_OFFSET = 1
 ENTRY = "sdtrain/backends/ai_toolkit_entry.py"
 # Scheduler names the entry script registers (ai-toolkit's own get_lr_scheduler handles everything else).
 SCHEDULER_NAMES = {"constant": "sdtrain_constant", "cosine_restarts_floor": "sdtrain_cosine_restarts_warmup_min_lr"}
-# train.timestep_type values (toolkit/samplers/custom_flowmatch_sampler.py set_train_timesteps).
-TIMESTEP_TYPES = ("linear", "sigmoid", "shift", "lognorm_blend", "weighted")
+# train.timestep_type values (toolkit/samplers/custom_flowmatch_sampler.py set_train_timesteps), plus ours,
+# which the entry script registers: card value -> job value.
+TIMESTEP_TYPES = ("linear", "sigmoid", "shift", "lognorm_blend", "weighted", "ideogram4_shift")
+SDTRAIN_TIMESTEPS = {"ideogram4_shift": "sdtrain_ideogram4_shift"}  # musubi's ideogram4_shift (core/timesteps.py)
 # train.content_or_style (jobs/process/BaseSDTrainProcess.py, timestep index sampling).
 TIMESTEP_BIASES = ("balanced", "style", "content")
 OPTIMIZERS = ("adamw8bit", "adamw", "adafactor")
@@ -34,7 +36,8 @@ KEYS = {
     "ai_toolkit": {"dir", "arch", "model_path", "adapter_path", "training_folder", "runs_dir", "unit_prefix",
                    "save_dtype", "max_step_saves_to_keep", "sdtrain_repo", "env", "refuse_if_active",
                    "cache_latents_to_disk"},
-    "dataset": {"folder"},
+    "dataset": {"folder", "scale"},  # scale: datasets[].scale, image size multiplier before bucketing
+    "exclude_layers": None,         # network.network_kwargs.ignore_if_contains (module-name substrings)
     "timestep_bias": None,          # train.content_or_style
     "base_precision": None,         # bf16 | convrot8 (model.quantize / qtype)
     "cache_text_embeddings": None,  # train.cache_text_embeddings (no caption dropout when true)
@@ -65,6 +68,13 @@ def validate(card: dict) -> list[str]:
     if card["timesteps"] not in TIMESTEP_TYPES:
         errors.append(f"timesteps {card['timesteps']!r} is not an ai-toolkit timestep_type "
                       f"({' | '.join(TIMESTEP_TYPES)})")
+    if card["timesteps"] in SDTRAIN_TIMESTEPS:
+        if card["timestep_bias"] != "balanced":
+            errors.append(f"timesteps {card['timesteps']} draws t itself; timestep_bias must be balanced (a "
+                          f"{card['timestep_bias']!r} index bias would skew musubi's distribution)")
+        if not str(a.get("arch", "")).startswith("ideogram4"):
+            errors.append(f"timesteps {card['timesteps']} is defined for Ideogram 4 latents (16 px per token), "
+                          f"not arch {a.get('arch')!r}")
     if card["timestep_bias"] not in TIMESTEP_BIASES:
         errors.append(f"timestep_bias {card['timestep_bias']!r} is not one of {' | '.join(TIMESTEP_BIASES)}")
     if card["base_precision"] not in PRECISIONS:
@@ -82,6 +92,12 @@ def validate(card: dict) -> list[str]:
                       f"got {card['grad_clip']!r}")
     if not isinstance(card.get("cache_text_embeddings", False), bool):
         errors.append("cache_text_embeddings must be true or false")
+    scale = card["dataset"].get("scale", 1.0)
+    if not _num(scale) or scale <= 0:
+        errors.append(f"dataset.scale must be a number > 0, got {scale!r}")
+    excl = card.get("exclude_layers", [])
+    if not isinstance(excl, list) or not all(isinstance(x, str) and x for x in excl):
+        errors.append("exclude_layers must be a list of module-name substrings")
     if not isinstance(a.get("env", {}), dict):
         errors.append("ai_toolkit.env must be a mapping")
     guard = a.get("refuse_if_active", [])
@@ -122,12 +138,15 @@ def job(card: dict) -> dict:
     model.update(PRECISIONS[card["base_precision"]])
     if card.get("adapter"):
         model["assistant_lora_path"] = a["adapter_path"]
+    network = {"type": "lora", "linear": card["rank"], "linear_alpha": card["alpha"]}
+    if card.get("exclude_layers"):
+        network["network_kwargs"] = {"ignore_if_contains": list(card["exclude_layers"])}
     process = {
         "type": "sd_trainer",
         "training_folder": a["training_folder"],
         "device": "cuda:0",
         "training_seed": card["seed"],
-        "network": {"type": "lora", "linear": card["rank"], "linear_alpha": card["alpha"]},
+        "network": network,
         "save": {"dtype": a["save_dtype"], "save_every": card["save_every"],
                  "max_step_saves_to_keep": a["max_step_saves_to_keep"]},
         "datasets": [{
@@ -136,6 +155,7 @@ def job(card: dict) -> dict:
             "caption_dropout_rate": float(card.get("caption_dropout", 0)),
             "cache_latents_to_disk": bool(a.get("cache_latents_to_disk", True)),
             "resolution": [card["res"]],
+            "scale": float(card["dataset"].get("scale", 1.0)),
         }],
         "train": {
             "batch_size": card["batch"],
@@ -145,7 +165,7 @@ def job(card: dict) -> dict:
             "train_text_encoder": False,
             "gradient_checkpointing": True,
             "noise_scheduler": "flowmatch",
-            "timestep_type": card["timesteps"],
+            "timestep_type": SDTRAIN_TIMESTEPS.get(card["timesteps"], card["timesteps"]),
             "content_or_style": card["timestep_bias"],
             "optimizer": card["optimizer"],
             "lr": float(card["lr"]),
@@ -170,10 +190,18 @@ def job(card: dict) -> dict:
 def job_yaml(card: dict, mapping: dict | None = None) -> str:
     head = (f"# ai-toolkit job rendered by sdtrain from card {card['project']}/{card['family']}/{card['series']}/"
             f"{run_tag(card)}; do not edit, re-render.\n"
-            f"# Run through {ENTRY} (registers {SCHEDULER_NAMES[card['schedule']['type']]}, logs grad/*);\n"
-            f"# stock run.py refuses the scheduler name on purpose.\n")
+            f"# Run through {ENTRY} (registers {registered(card)}, logs grad/*);\n"
+            f"# stock run.py refuses these names on purpose.\n")
     return head + yaml.safe_dump(resolve_tree(job(card), mapping), sort_keys=False, allow_unicode=True,
                                  width=120)
+
+
+def registered(card: dict) -> str:
+    """The names in the job that only the entry script knows."""
+    names = [SCHEDULER_NAMES[card["schedule"]["type"]]]
+    if card["timesteps"] in SDTRAIN_TIMESTEPS:
+        names.append(SDTRAIN_TIMESTEPS[card["timesteps"]])
+    return " and ".join(names)
 
 
 def launch_argv(card: dict) -> list[str]:
@@ -190,6 +218,8 @@ def artifacts(card: dict, mapping: dict | None = None) -> dict:
     return {"job": job_yaml(card, mapping)}
 
 
+# Card rows this backend adds (after the fixed formats.md rows, before the family's rows).
+EXTRA_ROWS = (("res_scale", "Resolution scale"), ("layers", "LoRA layers"), ("text_cache", "Text embeddings"))
 ARTIFACT_TITLES = {"job": "ai-toolkit job YAML (write to the job path in the launch command)"}
 
 
@@ -202,6 +232,21 @@ def row_values(card: dict, values: dict) -> dict:
     extra = (f"ai-toolkit runs {card['steps'] + STEP_OFFSET}: one leading LR-0 step, so step-N files hold N "
              f"updates as on musubi")
     values["steps"] = (v, f"{note}; {extra}" if note else extra)
-    values["timesteps"] = (f"{card['timesteps']}, {card['timestep_bias']}", "ai-toolkit timestep_type, "
-                                                                            "content_or_style")
+    if card["timesteps"] in SDTRAIN_TIMESTEPS:
+        values["timesteps"] = (f"{card['timesteps']} (musubi parity), {card['timestep_bias']}",
+                               "logit(t) ~ N(0.5·ln(pixels/512²), 1.5²) per sample, registered by the sdtrain "
+                               "entry; content_or_style")
+    else:
+        values["timesteps"] = (f"{card['timesteps']}, {card['timestep_bias']}", "ai-toolkit timestep_type, "
+                                                                                "content_or_style")
+    scale = card["dataset"].get("scale", 1.0)
+    values["res_scale"] = (f"{float(scale):g}", "datasets[].scale: images are scaled by this before bucketing "
+                                                "(ai-toolkit never upscales into a bucket; musubi does)")
+    excl = card.get("exclude_layers") or []
+    values["layers"] = ("all linear layers of the DiT blocks" + (f" except {', '.join(excl)}" if excl else ""),
+                        "network_kwargs.ignore_if_contains" if excl else "")
+    cached = bool(card.get("cache_text_embeddings"))
+    values["text_cache"] = ("cached" if cached else "live encoder",
+                            "train.cache_text_embeddings: text encoder unloaded; the cache is written into the "
+                            "dataset folder (_t_e_cache/); no caption dropout" if cached else "")
     return values

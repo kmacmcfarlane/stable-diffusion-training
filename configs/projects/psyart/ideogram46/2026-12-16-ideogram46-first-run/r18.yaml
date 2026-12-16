@@ -1,4 +1,7 @@
 # r18: the Ideogram 4 keeper recipe (r14) ported to Ideogram 4.6 on ai-toolkit, training adapter on.
+# Matches r14's musubi behaviour through the family defaults: every image upscaled into a ~1456² bucket
+# (dataset.scale 3), adaln_modulation excluded from the LoRA, ideogram4_shift timesteps; text embeddings cached.
+# What still differs from r14: the base model, LR, the training adapter, AdamW eps (sdtrain/README.md § Parity).
 # Plan 2026-12-16-ideogram46-first-run.
 name: r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3
 ref: r14-phrase1-cos4f-lr1.2e-4-seed7-1456
@@ -19,3 +22,6 @@ focus: [lr, adapter]
 notes:
   lr: was 1.2e-4 on Ideogram 4; 1e-4 is the community 4.6 LoRA rate
   adapter: new for 4.6
+  timesteps: as r14 (musubi default for Ideogram 4)
+  res_scale: as r14 (musubi upscaled small images into the bucket)
+  layers: as r14
