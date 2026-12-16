@@ -169,7 +169,7 @@ Formats are in [references/formats.md](references/formats.md). Read it before pr
 - Settled knowledge and graded findings: `kb/` (charter `kb/KB.md`).
 - Plans, run notes and study notes: `.run-notes/` (private, its own git repo; formats in
   `references/formats.md`).
-- Older working notes, sample sheets and ratings: the sidecar `.claude-sandbox/research/<spike>/`.
+- Private working notes, sample sheets and ratings: `local/` (index `local/INDEX.md`); machine specifics: `AGENTS_LOCAL.md`.
 - How we work: this skill and `CLAUDE.md`. Not the global memory tool.
 
 ## Improving this skill

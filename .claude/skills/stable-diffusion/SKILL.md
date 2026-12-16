@@ -14,7 +14,7 @@ them.
 1. Read the model's note in `kb/notes/models/` (e.g. `ideogram-4.md`): schema, reference
    settings, pipeline pitfalls.
 2. If the operator's private workflow profile exists
-   (`.claude-sandbox/research/operator-workflow/workflow-profile.md`), take their defaults from
+   (`local/research/operator-workflow/workflow-profile.md`), take their defaults from
    it (CFG, steps, sampler, resolution, LoRA strength). Otherwise use the model's reference
    values from `kb/`.
 3. Evaluate in the pipeline the result will be used in (see the `experiment-loop` skill).
