@@ -1,0 +1,21 @@
+# r17: smoke run for the 4.6 pipeline (VRAM, s/step, LoRA file and keys, W&B keys, run markers).
+# As r18 but 40 steps saved every 20. The schedule is warm-up 20 + one cosine cycle to the 1% floor, so the
+# warm-up, the floor and the save-grid alignment all show in W&B. Plan 2026-12-16-ideogram46-first-run.
+name: r17-i46-smoke-cos1f-lr1e-4-seed7-1456-adapter-ds-v0.3
+ref: r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3
+lr: "1e-4"
+schedule:
+  type: cosine_restarts_floor
+  cycles: 1
+  cycle_steps: 20
+  min_lr_ratio: 0.01
+warmup: 20
+steps: 40
+res: 1456
+seed: 7
+save_every: 20
+adapter: true
+caption_dropout: 0
+focus: [steps, schedule, save_every]
+notes:
+  steps: smoke

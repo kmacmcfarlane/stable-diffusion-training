@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from ..core.card import CardError
-from . import ideogram4
+from . import ideogram4, ideogram46
 
-FAMILIES = {f.name: f for f in (ideogram4.FAMILY,)}
+FAMILIES = {f.name: f for f in (ideogram4.FAMILY, ideogram46.FAMILY)}
 
 
 def get_family(name: str):

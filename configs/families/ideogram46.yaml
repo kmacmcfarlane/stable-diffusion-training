@@ -1,0 +1,47 @@
+# Ideogram 4.6 Dev family defaults (public, generic): the first layer of every card under
+# configs/projects/<project>/ideogram46/. Backend: ai-toolkit, arch ideogram4.6 (sdtrain/backends/ai_toolkit.py);
+# what each setting maps to in ai-toolkit, with source evidence: sdtrain/README.md § ai-toolkit.
+card: train-card/1
+family: ideogram46
+backend: ai_toolkit
+
+schedule:
+  type: constant                 # constant | cosine_restarts_floor (lr_schedules.CosineRestartsWarmupMinLR)
+warmup: 0
+timesteps: linear                # train.timestep_type; ai-toolkit's UI default for this arch (uniform t)
+timestep_bias: balanced          # train.content_or_style: balanced | style (low noise) | content (high noise)
+caption_dropout: 0               # datasets[0].caption_dropout_rate (the base samples CFG-free; >0 only for CFG use)
+res: 1024
+batch: 1
+optimizer: adamw8bit             # ai-toolkit passes eps=1e-6 (musubi: bitsandbytes default 1e-8)
+rank: 32
+alpha: 32                        # must equal rank: PEFT-format LoRAs force alpha = rank
+save_every: 250
+grad_clip: 1.0
+adapter: true                    # training adapter (assistant LoRA), live while training, off while sampling
+base_precision: bf16             # bf16 | convrot8 (int8; not needed at 96 GB)
+cache_text_embeddings: false     # true unloads the text encoder but disables caption dropout
+
+ai_toolkit:
+  dir: <ai_toolkit>              # the ai-toolkit folder (working directory; venv/bin/python inside)
+  sdtrain_repo: <sdtrain_repo>   # this repo on the training host (holds the entry script)
+  arch: ideogram4.6
+  model_path: <i46_model>        # model.name_or_path: the Ideogram 4.6 Dev diffusers folder (or hub id)
+  adapter_path: ostris/ideogram_4_training_adapter/ideogram46_training_adapter_v1.safetensors  # hub form
+  training_folder: <i46_loras>   # checkpoints land in <i46_loras>/<run>/<run>_<9-digit step>.safetensors
+  runs_dir: <i46_runs>           # <i46_runs>/<run>/: job.yaml, run.log, DONE / FAILED
+  unit_prefix: i46               # systemd unit = <unit_prefix>-r<NN>
+  save_dtype: bf16
+  max_step_saves_to_keep: 1000   # keep every save (ai-toolkit deletes older ones past this count)
+  cache_latents_to_disk: true
+  env:
+    PYTHONUNBUFFERED: 1
+    WANDB_BASE_URL: <wandb_base_url>
+  refuse_if_active: []
+
+footer: all linear layers of the DiT blocks, bf16 base and LoRA, grad clip 1.0, model folder, trainer commit
+
+naming:
+  model_tag: i46                 # run names start r<NN>-i46-…
+  default_res: 1024
+  ds_suffix_from_run: 16

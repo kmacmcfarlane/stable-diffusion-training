@@ -1,0 +1,7 @@
+# psyart on Ideogram 4.6: the ai-toolkit dataset folder (images + caption .txt, dataset version v0.3,
+# captions checked with the 4.6 caption verifier) and the GPU-sharing guard.
+dataset:
+  folder: <i46_dataset>
+
+ai_toolkit:
+  refuse_if_active: [<gpu_guard_unit>]

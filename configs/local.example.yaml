@@ -1,7 +1,17 @@
 # Copy to configs/local.yaml (git-ignored) and fill in. Each key fills the <key> placeholders in
-# configs/*/base.yaml and the run files. Never commit the filled-in copy: it holds host paths and
-# private dataset strings.
-runs: /absolute/path/to/runs      # run.sh's directory on the training host (absolute: systemd-run needs it)
+# configs/families/*.yaml and configs/projects/**. Never commit the filled-in copy: it holds host paths and
+# private dataset strings. Paths must be absolute (systemd-run units start in $HOME).
+# Ideogram 4 / musubi (run.sh)
+runs: /absolute/path/to/runs      # run.sh's directory on the training host
 dataset: dataset-name             # shown on the card's Captions row only
 aesthetics: aesthetics phrase     # run.sh AESTHETICS argument, as the caption recipe uses it
 art_style: art style phrase       # run.sh ART_STYLE argument
+# Ideogram 4.6 / ai-toolkit
+ai_toolkit: /absolute/path/to/ai-toolkit            # with venv/ inside
+sdtrain_repo: /absolute/path/to/this/repo           # this repo on the training host
+i46_model: /absolute/path/to/ideogram-4.6-dev-diffusers
+i46_dataset: /absolute/path/to/dataset/folder       # images + caption .txt files
+i46_loras: /absolute/path/to/Lora/ideogram46        # checkpoints: <i46_loras>/<run>/
+i46_runs: /absolute/path/to/ideogram46/runs         # job.yaml, run.log, DONE / FAILED: <i46_runs>/<run>/
+wandb_base_url: http://localhost:8888               # W&B server; the key comes from ~/.netrc on the host
+gpu_guard_unit: some-gpu-service                    # system unit whose being active aborts a launch

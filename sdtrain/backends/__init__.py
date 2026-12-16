@@ -11,7 +11,7 @@ import importlib
 
 from ..core.card import CardError
 
-BACKENDS = ("musubi",)
+BACKENDS = ("musubi", "ai_toolkit")
 
 
 def get_backend(name: str):

@@ -18,20 +18,32 @@ If it is missing (a fresh clone), copy `AGENTS_LOCAL.example.md` to `AGENTS_LOCA
 | Plans, run notes, study notes (private) | `.run-notes/`: git-ignored, its own git repo. Formats in `.claude/skills/experiment-loop/references/formats.md`; index via `scripts/run_notes_index.py` |
 | Private research, investigations, reports, review images | `local/`: git-ignored, its own git repo. **Start at `local/INDEX.md`** |
 | Work items | `.work-items/` (`wi` CLI, work-items skill) |
-| Training cards and launch rendering | `configs/` + `scripts/render_run.py` (see `configs/README.md`) |
+| Training cards and launch rendering | `configs/` + `sdtrain/` (see § Training code and configs) |
 | Host paths (datasets, checkpoints, LoRAs, renders, sampler outputs) | `AGENTS_LOCAL.md` |
 | Sandbox operation only (config, env, ralph, scratch) | `.claude-sandbox/` (its own sidecar repo); not for research or notes |
 
 ## Layout
 
 - `kb/`: the public knowledge base.
-- `configs/`: training cards (family base + per-run overrides). A planned reorganisation (shared library `sdtrain/`
-  with per-trainer backends and per-model-family modules; configs by project / experiment series / run) is in
-  `local/investigations/repo-layout/` and work item `repo-layout-training-code-by-model-famil-3095`.
-- `scripts/`: helpers (schedules, EMA, card rendering, run-notes index, telemetry).
+- `sdtrain/`, `configs/`: training code and cards (next section).
+- `scripts/`: helpers (EMA, run-notes index, telemetry) and thin shims (`render_run.py`, `lr_schedules.py`).
 - `.claude/skills/`: general, public skills (`experiment-loop`, `stable-diffusion`).
 
 Add a directory when its first real file lands. Don't create empty scaffolding.
+
+## Training code and configs
+
+- **Every launch is rendered by sdtrain from a card**; never hand-write a launch command or trainer config.
+  `python3 -m sdtrain render <card>` prints the `systemd-run` command, the card params table and the backend's
+  files (ai-toolkit: the job YAML); `python3 -m sdtrain diff <card> <plan>.md` is the launch gate.
+- Cards: `configs/projects/<project>/<family>/<series>/r<NN>.yaml`, a series being one plan (folder = plan id),
+  merged over `configs/families/<family>.yaml` → `projects/<project>/project.yaml` → `<family>/base.yaml`; host
+  paths are `<placeholders>` filled from git-ignored `configs/local.yaml`. Details: `configs/README.md`.
+- Families: `ideogram4` → musubi (host `run.sh`), `ideogram46` → ai-toolkit (via
+  `sdtrain/backends/ai_toolkit_entry.py`, which adds our LR schedules and grad-norm logging without editing
+  ai-toolkit). A card key the family/backend doesn't support is refused. Architecture, how to add a family or
+  backend, and the ai-toolkit source evidence: `sdtrain/README.md`.
+- Tests: `python3 -m unittest discover -s sdtrain/tests` and `-s scripts/tests` (r14/r16 musubi goldens).
 
 ## Current thread: Ideogram 4 style LoRA, moving to Ideogram 4.6
 

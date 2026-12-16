@@ -1,0 +1,21 @@
+# r18: the Ideogram 4 keeper recipe (r14) ported to Ideogram 4.6 on ai-toolkit, training adapter on.
+# Plan 2026-12-16-ideogram46-first-run.
+name: r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3
+ref: r14-phrase1-cos4f-lr1.2e-4-seed7-1456
+lr: "1e-4"
+schedule:
+  type: cosine_restarts_floor
+  cycles: 4
+  cycle_steps: 400
+  min_lr_ratio: 0.01
+warmup: 50
+steps: 1650
+res: 1456
+seed: 7
+save_every: 50
+adapter: true
+caption_dropout: 0
+focus: [lr, adapter]
+notes:
+  lr: was 1.2e-4 on Ideogram 4; 1e-4 is the community 4.6 LoRA rate
+  adapter: new for 4.6
