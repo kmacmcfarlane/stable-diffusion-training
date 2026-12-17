@@ -61,8 +61,8 @@ class CosineRestartsWarmupMinLR(LambdaLR if LambdaLR is not None else object):  
             raise ValueError("need total_steps > warmup_steps and num_cycles >= 1")
         if LambdaLR is None:
             raise ImportError("torch is required for CosineRestartsWarmupMinLR")
-        if not 0.0 <= float(min_lr_ratio) < 1.0:
-            raise ValueError(f"min_lr_ratio must be in [0, 1), got {min_lr_ratio!r}")
+        if not 0.0 <= float(min_lr_ratio) <= 1.0:
+            raise ValueError(f"min_lr_ratio must be in [0, 1] (1.0 = constant after warm-up), got {min_lr_ratio!r}")
         self.params = dict(warmup_steps=warmup_steps, total_steps=total_steps, num_cycles=num_cycles,
                            min_lr_ratio=float(min_lr_ratio))
         self.step_offset = step_offset

@@ -1,3 +1,4 @@
+# WITHDRAWN 2026-12-17 (drafted before the operator decided; never run). The run number r19 went to the arc run.
 # r19: r18 with two levers moved (operator decision 2026-12-17): peak LR 2e-4 and Ideogram 4.6's official
 # timestep mix (ideogram46_official: logit(t) ~ N(1.0 + 0.5·ln(pixels/512²), 1.0²), as the official LoRA
 # trainer; ~98% of draws at t > 0.5 at 1456², vs ~76% for r18's ideogram4_shift). Everything else as r18.

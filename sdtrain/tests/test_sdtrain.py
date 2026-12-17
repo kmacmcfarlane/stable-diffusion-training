@@ -633,3 +633,21 @@ class ConstantWarmupTests(unittest.TestCase):
         self.assertAlmostEqual(f(25, 50, 3000, 1, 1.0), 0.5)
         for step in (50, 1000, 2999):
             self.assertAlmostEqual(f(step, 50, 3000, 1, 1.0), 1.0)
+
+
+class ConstantWarmupClassTests(unittest.TestCase):
+    def test_scheduler_class_accepts_floor_one(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch not installed")
+        from sdtrain.core.lr_schedules import CosineRestartsWarmupMinLR
+        opt = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1e-4)
+        s = CosineRestartsWarmupMinLR(opt, warmup_steps=50, total_steps=3000, num_cycles=1, min_lr_ratio=1.0,
+                                      step_offset=1)
+        lrs = []
+        for _ in range(3001):
+            lrs.append(opt.param_groups[0]["lr"]); opt.step(); s.step()
+        self.assertEqual(lrs[0], 0.0)
+        self.assertAlmostEqual(lrs[60], 1e-4)
+        self.assertAlmostEqual(lrs[3000], 1e-4)

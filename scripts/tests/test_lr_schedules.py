@@ -117,7 +117,7 @@ class TestScheduler(unittest.TestCase):
     def test_rejects_bad_arguments(self):
         import torch
         opt = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1e-4)
-        for bad in (dict(total_steps=50), dict(num_cycles=0), dict(min_lr_ratio=1.0),
+        for bad in (dict(total_steps=50), dict(num_cycles=0), dict(min_lr_ratio=1.01),
                     dict(min_lr_ratio=-0.1), dict(warmup_steps=50.0)):
             with self.assertRaises(ValueError, msg=str(bad)):
                 L.CosineRestartsWarmupMinLR(opt, **{**P, **bad})
