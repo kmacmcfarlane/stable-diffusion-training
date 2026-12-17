@@ -1,0 +1,16 @@
+name: r20-i46-const-lr1e-4-seed7-1024-tsoff-adapter-r256-ds-v0.3
+ref: r19-i46-const-lr1e-4-seed7-1024-tsoff-adapter-ds-v0.3
+lr: "1e-4"
+timesteps: ideogram46_official
+schedule:
+  type: constant
+warmup: 50
+steps: 4000
+res: 1024
+seed: 7
+save_every: 100
+adapter: true
+caption_dropout: 0
+rank: 256
+alpha: 256
+focus: [rank, steps]
