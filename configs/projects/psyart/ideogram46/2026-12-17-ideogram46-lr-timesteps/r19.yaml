@@ -1,0 +1,24 @@
+# r19: r18 with two levers moved (operator decision 2026-12-17): peak LR 2e-4 and Ideogram 4.6's official
+# timestep mix (ideogram46_official: logit(t) ~ N(1.0 + 0.5·ln(pixels/512²), 1.0²), as the official LoRA
+# trainer; ~98% of draws at t > 0.5 at 1456², vs ~76% for r18's ideogram4_shift). Everything else as r18.
+# Plan 2026-12-17-ideogram46-lr-timesteps.
+name: r19-i46-cos4f-lr2e-4-seed7-1456-tsoff-adapter-ds-v0.3
+ref: r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3
+lr: "2e-4"
+timesteps: ideogram46_official
+schedule:
+  type: cosine_restarts_floor
+  cycles: 4
+  cycle_steps: 400
+  min_lr_ratio: 0.01
+warmup: 50
+steps: 1650
+res: 1456
+seed: 7
+save_every: 50
+adapter: true
+caption_dropout: 0
+focus: [lr, timesteps]
+notes:
+  lr: r18 1e-4
+  timesteps: r18 ideogram4_shift (musubi parity)
