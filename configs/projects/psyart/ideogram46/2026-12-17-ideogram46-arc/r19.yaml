@@ -1,0 +1,21 @@
+# r19: the first "arc" run on Ideogram 4.6 (operator decisions 2026-12-17): 1024² for speed, constant LR 1e-4 after a
+# 50-step warm-up to see where the style arrives and where it overbakes, the official 4.6 timestep mix, adapter on,
+# rank 32, dense saves. Plan 2026-12-17-ideogram46-arc.
+name: r19-i46-const-lr1e-4-seed7-1024-tsoff-adapter-ds-v0.3
+ref: r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3
+lr: "1e-4"
+timesteps: ideogram46_official
+schedule:
+  type: constant
+warmup: 50
+steps: 3000
+res: 1024
+seed: 7
+save_every: 100
+adapter: true
+caption_dropout: 0
+focus: [schedule, steps, res, timesteps, save_every]
+notes:
+  schedule: r18 cosine 4 x 400 + 1% floor
+  res: r18 1456; arc first at 1024, confirm at 1456 later
+  timesteps: r18 ideogram4_shift (musubi parity)

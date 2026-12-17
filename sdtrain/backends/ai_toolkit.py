@@ -65,9 +65,6 @@ def _num(v) -> bool:
 def validate(card: dict) -> list[str]:
     errors = []
     a = card["ai_toolkit"]
-    if card["schedule"].get("type") == "constant" and card["warmup"]:
-        errors.append("a constant schedule with warm-up is not wired for ai-toolkit; use warmup: 0 or a "
-                      "cosine_restarts_floor schedule")
     if card["alpha"] != card["rank"]:
         errors.append(f"alpha {card['alpha']} != rank {card['rank']}: ai-toolkit saves transformer LoRAs in PEFT "
                       f"format and forces alpha = rank (toolkit/lora_special.py), so another alpha would be "
@@ -136,6 +133,12 @@ def lr_scheduler(card: dict) -> tuple[str, dict]:
     if s["type"] == "cosine_restarts_floor":
         return name, {"warmup_steps": card["warmup"], "total_steps": card["steps"], "num_cycles": s["cycles"],
                       "min_lr_ratio": float(s["min_lr_ratio"]), "step_offset": STEP_OFFSET}
+    if card["warmup"]:
+        # Constant after a linear warm-up = our cosine-restarts schedule with one cycle and the floor at 100%
+        # (the cosine term is multiplied by 1 - min_lr_ratio = 0), registered by the entry script.
+        return SCHEDULER_NAMES["cosine_restarts_floor"], {"warmup_steps": card["warmup"], "total_steps": card["steps"],
+                                                          "num_cycles": 1, "min_lr_ratio": 1.0,
+                                                          "step_offset": STEP_OFFSET}
     return name, {"step_offset": STEP_OFFSET}
 
 
@@ -207,7 +210,7 @@ def job_yaml(card: dict, mapping: dict | None = None) -> str:
 
 def registered(card: dict) -> str:
     """The names in the job that only the entry script knows."""
-    names = [SCHEDULER_NAMES[card["schedule"]["type"]]]
+    names = [lr_scheduler(card)[0]]
     if card["timesteps"] in SDTRAIN_TIMESTEPS:
         names.append(SDTRAIN_TIMESTEPS[card["timesteps"]])
     return " and ".join(names)

@@ -244,7 +244,6 @@ class RefusalTests(unittest.TestCase):
         self.assertRefused(card("r18", base_precision="fp8"), "base_precision")
         self.assertRefused(card("r18", caption_dropout=0.1, cache_text_embeddings=True), "skips caption dropout")
         self.assertRefused(card("r18", grad_clip=0), "grad_clip must be > 0")
-        self.assertRefused(card("r18", schedule={"type": "constant"}, warmup=50, steps=1650), "constant schedule")
         self.assertRefused(card("r18", optimizer="lion"), "not wired for ai-toolkit")
         self.assertRefused(card("r18", adapter="yes"), "adapter must be true or false")
 
@@ -620,3 +619,17 @@ class EntryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConstantWarmupTests(unittest.TestCase):
+    def test_constant_with_warmup_renders_as_flat_floor_schedule(self):
+        from sdtrain.backends import ai_toolkit
+        c = {"schedule": {"type": "constant"}, "warmup": 50, "steps": 3000}
+        name, params = ai_toolkit.lr_scheduler(c)
+        self.assertEqual(name, "sdtrain_cosine_restarts_warmup_min_lr")
+        self.assertEqual(params["min_lr_ratio"], 1.0)
+        self.assertEqual(params["num_cycles"], 1)
+        from sdtrain.core.lr_schedules import cosine_restarts_warmup_min_lr as f
+        self.assertAlmostEqual(f(25, 50, 3000, 1, 1.0), 0.5)
+        for step in (50, 1000, 2999):
+            self.assertAlmostEqual(f(step, 50, 3000, 1, 1.0), 1.0)
