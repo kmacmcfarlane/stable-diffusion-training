@@ -142,6 +142,9 @@ Formats are in [references/formats.md](references/formats.md). Read it before pr
 - Launching on an inferred go: questions or future phrasing are not approval. A training run
   launches only on the operator's `go r<NN>` (operator rule, 2026-12-13); the wider decision
   model is pending the operator's decision.
+- Turning a direction voiced mid-discussion into a finished plan: the operator said which levers to try while
+  still asking questions, and the agent drafted, reviewed and asked for a go in one stretch. A direction is input to
+  a proposal: summarise the options with trade-offs, let the operator decide, then write the plan (2026-12-17).
 - Reporting a peer's read of images you haven't looked at: the sampler once described a sheet it
   hadn't opened (the sheet was blank). View the key sheets yourself before reporting a verdict.
 - Viewer sliders start at their first value (CFG 1 sorts before 7): tell the operator which slider
