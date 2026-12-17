@@ -53,7 +53,8 @@ unless you pass `--placeholders`. The working directory must resolve to an absol
     rank/alpha and optimizer go in EXTRA (run.sh hard-codes them before EXTRA, and the trainer keeps the last
     value). Extra flags must be single words, because run.sh splits EXTRA on spaces.
   - ai-toolkit: alpha must equal rank (PEFT format), timestep options from ai-toolkit's lists or
-    `ideogram4_shift` (ours, Ideogram arches, `timestep_bias: balanced` only), caption dropout not with cached
+    `ideogram4_shift` / `ideogram46_official` (ours, Ideogram arches, `timestep_bias: balanced` only; the
+    latter needs `-tsoff` in the run name), caption dropout not with cached
     text embeddings, grad clip > 0, no warm-up on a constant schedule, `dataset.scale` > 0, `exclude_layers` a
     list of module-name substrings.
 

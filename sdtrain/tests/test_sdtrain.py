@@ -36,8 +36,10 @@ PROJECT = os.path.join(REPO, "configs", "projects", "psyart")
 SERIES46 = os.path.join(PROJECT, "ideogram46", "2026-12-16-ideogram46-first-run")
 CARDS = {"r14": os.path.join(PROJECT, "ideogram4", "2026-12-14-cos4-floor-lr-dial", "r14.yaml"),
          "r16": os.path.join(PROJECT, "ideogram4", "2026-12-15-keeper-reseed-r16", "r16.yaml"),
-         "r17": os.path.join(SERIES46, "r17.yaml"), "r18": os.path.join(SERIES46, "r18.yaml")}
+         "r17": os.path.join(SERIES46, "r17.yaml"), "r18": os.path.join(SERIES46, "r18.yaml"),
+         "r19": os.path.join(PROJECT, "ideogram46", "2026-12-17-ideogram46-lr-timesteps", "r19.yaml")}
 R18 = "r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3"
+R19 = "r19-i46-cos4f-lr2e-4-seed7-1456-tsoff-adapter-ds-v0.3"
 R17 = "r17-i46-smoke-cos1f-lr1e-4-seed7-1456-adapter-ds-v0.3"
 
 R18_CMD = (
@@ -212,6 +214,14 @@ class NamingAndScheduleTests(unittest.TestCase):
             validate(off)
         validate(card("r18", adapter=False, name=R18.replace("-adapter", "-noadapter")))
 
+    def test_timestep_tag(self):
+        """ideogram46_official needs -tsoff; the default (ideogram4_shift) must not carry it."""
+        with self.assertRaisesRegex(CardError, "does not carry -tsoff"):
+            validate(card("r19", name=R19.replace("-tsoff", "")))
+        with self.assertRaisesRegex(CardError, "carries -tsoff but timesteps is ideogram4_shift"):
+            validate(card("r19", timesteps="ideogram4_shift"))
+        validate(card("r19", timesteps="ideogram4_shift", name=R19.replace("-tsoff", "")))
+
 
 class RefusalTests(unittest.TestCase):
     def assertRefused(self, c, why):
@@ -256,6 +266,15 @@ class AiToolkitRenderTests(unittest.TestCase):
 
     def test_r17_job_snapshot(self):
         self.assertEqual(artifacts(card("r17"))["job"], R17_JOB)
+
+    def test_r19_is_r18_with_lr_and_timesteps(self):
+        want = R18_JOB.replace(R18, R19).replace("2026-12-16-ideogram46-first-run/r18",
+                                                 "2026-12-17-ideogram46-lr-timesteps/r19").replace(
+            "sdtrain_ideogram4_shift", "sdtrain_ideogram46_official").replace("lr: 0.0001\n", "lr: 0.0002\n")
+        self.assertEqual(artifacts(card("r19"))["job"], want)
+        self.assertIn("| **Timestep sampling** | ideogram46_official (Ideogram 4.6 official recipe), balanced |",
+                      params_table(card("r19")))
+        self.assertIn("| **LR (peak)** | 2e-4 |", params_table(card("r19")))
 
     def test_r18_launch_command(self):
         self.assertEqual(launch_command(card("r18")), R18_CMD)
@@ -318,6 +337,14 @@ class AiToolkitDiffTests(unittest.TestCase):
         self.assertNotEqual(flipped, text)
         diffs, _ = diff(c, flipped, MAPPING)
         self.assertTrue(any(d.startswith("Training adapter: adapter card off != rendered on") for d in diffs), diffs)
+
+    def test_r19_card_matches_and_timestep_change_blocks(self):
+        c = card("r19")
+        text = self.frozen(c, MAPPING)
+        self.assertEqual(diff(c, text, MAPPING)[0], [])
+        swapped = text.replace("ideogram46_official (Ideogram 4.6 official recipe)", "ideogram4_shift (musubi parity)")
+        self.assertNotEqual(swapped, text)
+        self.assertTrue(any("Timestep sampling" in d for d in diff(c, swapped, MAPPING)[0]))
 
     def test_parity_rows_are_checked(self):
         c = card("r18")
@@ -419,6 +446,51 @@ class TimestepTests(unittest.TestCase):
         got = T.torch_t(u, self.PX_1456)
         want = torch.tensor([T.t_from_uniform(x, self.PX_1456) for x in u.tolist()], dtype=torch.float64)
         self.assertTrue(torch.allclose(got, want, atol=1e-9))
+
+
+class OfficialTimestepTests(unittest.TestCase):
+    """Ideogram 4.6's official LoRA recipe (examples/lora_training/train_lora.sh --logit_mean 1.0 --logit_std 1.0;
+    diffusers train_dreambooth_lora_ideogram4_6.py: sigma = sigmoid(N(1.0 + 0.5·ln(pixels/512²), 1.0)), no clamp)."""
+    D = T.DISTS["ideogram46_official"]
+    PX_1456 = T.pixels_for_grid(91, 91)
+
+    def test_exact_shares(self):
+        self.assertAlmostEqual(self.D.mean(self.PX_1456), 1.0 + math.log(1456 / 512), places=12)
+        self.assertAlmostEqual(self.D.share(self.PX_1456, above=0.5), 0.9796, delta=0.0005)
+        self.assertAlmostEqual(self.D.share(self.PX_1456, below=0.2), 0.0003, delta=0.0001)
+        # 1024²: the kb's ~95% / ~0.1% (kb/notes/models/ideogram-4-6.md § Timestep weighting)
+        self.assertAlmostEqual(self.D.share(1024 * 1024, above=0.5), 0.9548, delta=0.0005)
+        self.assertAlmostEqual(self.D.share(1024 * 1024, below=0.2), 0.0010, delta=0.0001)
+        self.assertAlmostEqual(self.D.share(512 * 512, above=sigmoid(1.0)), 0.5, places=12)  # median at 512²
+
+    def test_sampled_shares_at_1456(self):
+        rng = random.Random(7)
+        ts = [self.D.t_from_uniform(rng.random(), self.PX_1456) for _ in range(200_000)]
+        self.assertAlmostEqual(sum(t > 0.5 for t in ts) / len(ts), 0.98, delta=0.003)
+        self.assertLess(sum(t < 0.2 for t in ts) / len(ts), 0.001)
+        self.assertTrue(all(0.0 < t < 1.0 for t in ts))
+
+    def test_no_clamp_and_musubi_unchanged(self):
+        self.assertEqual((self.D.lo, self.D.hi), (0.0, 1.0))
+        self.assertIs(T.DISTS["ideogram4_shift"], T.IDEOGRAM4_SHIFT)
+        self.assertEqual((T.IDEOGRAM4_SHIFT.base_mean, T.IDEOGRAM4_SHIFT.std), (0.0, 1.5))
+        self.assertAlmostEqual(self.D.t_from_uniform(0.5, 512 * 512), sigmoid(1.0), places=9)
+
+    def test_entry_registers_every_dist(self):
+        self.assertEqual(set(E.TIMESTEP_TYPES), {f"sdtrain_{k}" for k in T.DISTS})
+
+    @unittest.skipUnless(HAVE_TORCH, "needs torch (run on the training host with ai-toolkit's venv)")
+    def test_torch_matches_scalar(self):
+        import torch
+
+        u = torch.rand(1000, dtype=torch.float64)
+        got = self.D.torch_t(u, self.PX_1456)
+        want = torch.tensor([self.D.t_from_uniform(x, self.PX_1456) for x in u.tolist()], dtype=torch.float64)
+        self.assertTrue(torch.allclose(got, want, atol=1e-9))
+
+
+def sigmoid(x):
+    return 1.0 / (1.0 + math.exp(-x))
 
 
 class EntryTests(unittest.TestCase):

@@ -24,8 +24,17 @@ ENTRY = "sdtrain/backends/ai_toolkit_entry.py"
 SCHEDULER_NAMES = {"constant": "sdtrain_constant", "cosine_restarts_floor": "sdtrain_cosine_restarts_warmup_min_lr"}
 # train.timestep_type values (toolkit/samplers/custom_flowmatch_sampler.py set_train_timesteps), plus ours,
 # which the entry script registers: card value -> job value.
-TIMESTEP_TYPES = ("linear", "sigmoid", "shift", "lognorm_blend", "weighted", "ideogram4_shift")
-SDTRAIN_TIMESTEPS = {"ideogram4_shift": "sdtrain_ideogram4_shift"}  # musubi's ideogram4_shift (core/timesteps.py)
+TIMESTEP_TYPES = ("linear", "sigmoid", "shift", "lognorm_blend", "weighted", "ideogram4_shift",
+                  "ideogram46_official")
+# Ours (core/timesteps.py DISTS): musubi's ideogram4_shift; Ideogram 4.6's official LoRA recipe.
+SDTRAIN_TIMESTEPS = {"ideogram4_shift": "sdtrain_ideogram4_shift",
+                     "ideogram46_official": "sdtrain_ideogram46_official"}
+SDTRAIN_TIMESTEP_ROWS = {
+    "ideogram4_shift": ("musubi parity", "logit(t) ~ N(0.5·ln(pixels/512²), 1.5²) per sample"),
+    "ideogram46_official": ("Ideogram 4.6 official recipe",
+                            "logit(t) ~ N(1.0 + 0.5·ln(pixels/512²), 1.0²) per sample, as the official LoRA "
+                            "trainer (--logit_mean 1.0 --logit_std 1.0)"),
+}
 # train.content_or_style (jobs/process/BaseSDTrainProcess.py, timestep index sampling).
 TIMESTEP_BIASES = ("balanced", "style", "content")
 OPTIMIZERS = ("adamw8bit", "adamw", "adafactor")
@@ -71,7 +80,7 @@ def validate(card: dict) -> list[str]:
     if card["timesteps"] in SDTRAIN_TIMESTEPS:
         if card["timestep_bias"] != "balanced":
             errors.append(f"timesteps {card['timesteps']} draws t itself; timestep_bias must be balanced (a "
-                          f"{card['timestep_bias']!r} index bias would skew musubi's distribution)")
+                          f"{card['timestep_bias']!r} index bias would skew the distribution)")
         if not str(a.get("arch", "")).startswith("ideogram4"):
             errors.append(f"timesteps {card['timesteps']} is defined for Ideogram 4 latents (16 px per token), "
                           f"not arch {a.get('arch')!r}")
@@ -233,9 +242,9 @@ def row_values(card: dict, values: dict) -> dict:
              f"updates as on musubi")
     values["steps"] = (v, f"{note}; {extra}" if note else extra)
     if card["timesteps"] in SDTRAIN_TIMESTEPS:
-        values["timesteps"] = (f"{card['timesteps']} (musubi parity), {card['timestep_bias']}",
-                               "logit(t) ~ N(0.5·ln(pixels/512²), 1.5²) per sample, registered by the sdtrain "
-                               "entry; content_or_style")
+        what, formula = SDTRAIN_TIMESTEP_ROWS[card["timesteps"]]
+        values["timesteps"] = (f"{card['timesteps']} ({what}), {card['timestep_bias']}",
+                               f"{formula}, registered by the sdtrain entry; content_or_style")
     else:
         values["timesteps"] = (f"{card['timesteps']}, {card['timestep_bias']}", "ai-toolkit timestep_type, "
                                                                                 "content_or_style")

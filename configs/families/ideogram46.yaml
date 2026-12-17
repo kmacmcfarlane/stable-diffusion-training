@@ -11,7 +11,9 @@ schedule:
   type: constant                 # constant | cosine_restarts_floor (lr_schedules.CosineRestartsWarmupMinLR)
 warmup: 0
 timesteps: ideogram4_shift       # ideogram4_shift (musubi parity: logit(t) ~ N(0.5·ln(pixels/512²), 1.5²), registered
-                                 # by the sdtrain entry) | ai-toolkit's own: linear (its UI default) | sigmoid | shift | …
+                                 # by the sdtrain entry) | ideogram46_official (the official 4.6 LoRA recipe:
+                                 # logit(t) ~ N(1.0 + 0.5·ln(pixels/512²), 1.0²); run name tag -tsoff)
+                                 # | ai-toolkit's own: linear (its UI default) | sigmoid | shift | …
 timestep_bias: balanced          # train.content_or_style: balanced | style (low noise) | content (high noise);
                                  # ideogram4_shift needs balanced
 caption_dropout: 0               # datasets[0].caption_dropout_rate (the base samples CFG-free; >0 only for CFG use)

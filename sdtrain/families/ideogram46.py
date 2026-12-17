@@ -4,12 +4,19 @@ arch `ideogram4.6` (see sdtrain/backends/ai_toolkit.py). Family defaults: config
 Family lever: the training adapter (`adapter: true`), ai-toolkit's assistant LoRA that stays live on the
 DiT while training and is off while sampling (ai-toolkit extensions_built_in/diffusion_models/ideogram4/
 ideogram46.py, load_training_adapter). Run names carry -adapter or -noadapter before -ds-<version>.
+
+Timestep tag: a run on timesteps other than the family default (ideogram4_shift, musubi parity) carries a tag
+for them (TIMESTEP_TAGS: -tsoff for ideogram46_official, Ideogram 4.6's own LoRA recipe); a run on the default
+carries none.
 """
 from __future__ import annotations
 
 import re
 
 from .base import Family
+
+
+TIMESTEP_TAGS = {"ideogram46_official": "tsoff"}
 
 
 class Ideogram46(Family):
@@ -26,11 +33,19 @@ class Ideogram46(Family):
         return []
 
     def name_errors(self, card: dict) -> list[str]:
+        errs, name = [], str(card["name"])
         tag = "adapter" if card.get("adapter") else "noadapter"
-        if not re.search(rf"-{tag}(-|$)", str(card["name"])):
-            return [f"name {card['name']!r} does not carry -{tag} (training adapter "
-                    f"{'on' if card.get('adapter') else 'off'})"]
-        return []
+        if not re.search(rf"-{tag}(-|$)", name):
+            errs.append(f"name {name!r} does not carry -{tag} (training adapter "
+                        f"{'on' if card.get('adapter') else 'off'})")
+        ts = card.get("timesteps")
+        want = TIMESTEP_TAGS.get(ts)
+        if want and not re.search(rf"-{want}(-|$)", name):
+            errs.append(f"name {name!r} does not carry -{want} (timesteps {ts})")
+        for other_ts, other in TIMESTEP_TAGS.items():
+            if other_ts != ts and re.search(rf"-{other}(-|$)", name):
+                errs.append(f"name {name!r} carries -{other} but timesteps is {ts}, not {other_ts}")
+        return errs
 
     def row_values(self, card: dict, values: dict) -> dict:
         if card.get("adapter"):

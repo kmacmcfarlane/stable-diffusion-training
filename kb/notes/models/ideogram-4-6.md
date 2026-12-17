@@ -123,12 +123,19 @@ audience: agents
 It is described as a starting point for large restyles. The training timestep distribution differs from the sampling
 preset, and no source explains how the two relate. [E3]
 
-**Timestep weighting** (computed, assuming the trainer adds 0.5·ln(pixels/512²) to the mean) [G]:
+**Timestep weighting** [E3, verified in source 2026-12-17]: the official recipe draws, per image,
+σ = sigmoid(N(1.0 + 0.5·ln(pixels/512²), 1.0²)), σ the noise level (1 = pure noise; the model's time is 1 − σ),
+pixels the training image area, no clamp, uniform loss weighting. Sources: ideogram-oss/ideogram4.6
+`examples/lora_training/train_lora.sh:57-58` (`--logit_mean=1.0 --logit_std=1.0`, default
+`--weighting_scheme logit_normal`); diffusers `examples/dreambooth/train_dreambooth_lora_ideogram4_6.py:2283-2298`
+(the density is used directly as σ, not indexed into the scheduler grid) and `:2311-2312` (t = 1 − σ);
+`modular_pipelines/ideogram4_6/before_denoise.py:73-83` (`_resolution_aware_mu`, base 512²);
+`training_utils.py:384-386`. sdtrain implements it as `timesteps: ideogram46_official` (first used by r19).
 
-| Setting at 1024² | Share of draws at σ > 0.5 | Share of draws at σ < 0.2 |
-|---|---|---|
-| Official recipe | ~95% | ~0.1% |
-| musubi's Ideogram 4 `ideogram4_shift` | ~68% | ~8% |
+| Setting | σ > 0.5 at 1024² | σ < 0.2 at 1024² | σ > 0.5 at 1456² | σ < 0.2 at 1456² |
+|---|---|---|---|---|
+| Official recipe (`ideogram46_official`) | 95.5% | 0.10% | 98.0% | 0.03% |
+| musubi's Ideogram 4 `ideogram4_shift` | 68% | 8% | 76% | 5% |
 
 **Community recipes** (no measured outcomes) [E4]:
 - **Style:** a yarn-art LoRA used the diffusers trainer with the adapter, 18 images, magic-prompt JSON captions, rank 32,

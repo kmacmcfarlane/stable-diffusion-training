@@ -16,12 +16,13 @@ What it adds before handing over to ai-toolkit's own run.py (same process, so ev
 2. Grad metrics: ai-toolkit discards accelerator.clip_grad_norm_'s result. The wrapper logs musubi's
    --log_grad_metrics keys (grad/norm = total L2 before clipping, grad/mean_norm, grad/max) to W&B on the
    same step as ai-toolkit's learning_rate and loss/loss.
-3. Timestep sampling: `train.timestep_type: sdtrain_ideogram4_shift` is musubi's ideogram4_shift
-   (sdtrain/core/timesteps.py): it wraps CustomFlowMatchEulerDiscreteScheduler.set_train_timesteps, which
-   BaseSDTrainProcess calls every step with the batch latents, and fills the scheduler's 1000 train timesteps
-   with fresh draws of 1000·t, t = sigmoid(0.5·ln(pixels/512²) + 1.5·z), pixels from the latent grid
-   (16 px per token). The `balanced` index sampler then picks one of them: a draw from musubi's distribution.
-   Other timestep types go to ai-toolkit unchanged; stock ai-toolkit raises on ours.
+3. Timestep sampling: `train.timestep_type: sdtrain_ideogram4_shift` (musubi's ideogram4_shift) and
+   `sdtrain_ideogram46_official` (Ideogram 4.6's own LoRA recipe), both in sdtrain/core/timesteps.py: it wraps
+   CustomFlowMatchEulerDiscreteScheduler.set_train_timesteps, which BaseSDTrainProcess calls every step with
+   the batch latents, and fills the scheduler's 1000 train timesteps with fresh draws of 1000·t,
+   t = sigmoid(base_mean + 0.5·ln(pixels/512²) + std·z), pixels from the latent grid (16 px per token);
+   base_mean/std 0/1.5 (musubi) or 1.0/1.0 (official). The `balanced` index sampler then picks one of them: a
+   draw from that distribution. Other timestep types go to ai-toolkit unchanged; stock ai-toolkit raises on ours.
 4. Run bookkeeping like the musubi launcher: run.log in the run dir (an old one is moved aside), lines
    `=== <time> start|train|DONE|FAILED <name>`, a DONE or FAILED file, the W&B key from ~/.netrc for
    WANDB_BASE_URL's host (never printed), and an optional refusal while a GPU-sharing unit is active.
@@ -48,7 +49,7 @@ if sys.path and os.path.abspath(sys.path[0] or os.getcwd()) == HERE:
     sys.path.pop(0)  # never shadow ai-toolkit modules with this folder's files
 
 SCHEDULERS = ("sdtrain_cosine_restarts_warmup_min_lr", "sdtrain_constant")
-TIMESTEP_TYPES = ("sdtrain_ideogram4_shift",)
+TIMESTEP_TYPES = ("sdtrain_ideogram4_shift", "sdtrain_ideogram46_official")  # sdtrain_ + timesteps.DISTS key
 
 
 def say(msg: str) -> None:
@@ -119,15 +120,17 @@ def register_timesteps() -> None:
             raise ValueError(f"{timestep_type} cannot be used with fixed_train_sigmas")
         grid_h, grid_w = int(latents.shape[-2]), int(latents.shape[-1])
         pixels = T.pixels_for_grid(grid_h, grid_w)
+        dist = T.DISTS[timestep_type[len("sdtrain_"):]]
         u = torch.rand((num_timesteps,), dtype=torch.float64)  # seeded like the rest of training
-        t = T.torch_t(u, pixels).float()
+        t = dist.torch_t(u, pixels).float()
         timesteps, _ = torch.sort(t * 1000.0, descending=True)
         self.timestep_type = timestep_type
         self.timesteps = timesteps.to(device=device)
-        if not first:
+        if not first:  # once: the first batch's grid
             first.append(True)
             print(f"timestep_type {timestep_type}: grid {grid_h}x{grid_w} -> {pixels} px, logit mean "
-                  f"{T.mean_for_pixels(pixels):.3f}, std {T.STD}", flush=True)
+                  f"{dist.mean(pixels):.3f}, std {dist.std}, share t>0.5 {dist.share(pixels, above=0.5):.3f}, "
+                  f"t<0.2 {dist.share(pixels, below=0.2):.4f}", flush=True)
         return self.timesteps
 
     set_train_timesteps.sdtrain = True

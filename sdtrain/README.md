@@ -22,7 +22,8 @@ sdtrain/
     naming.py       the run naming rule (r<NN>-…-cos4f-lr…-seed…-<res>[-<family tags>]-ds-<version>)
     schedules.py    schedule shape and the minima-on-save-grid rule
     lr_schedules.py the LR schedules themselves (self-contained: the host may copy it as lr_schedules.py)
-    timesteps.py    musubi's ideogram4_shift timestep distribution (self-contained; used by the ai-toolkit entry)
+    timesteps.py    timestep distributions: musubi's ideogram4_shift, Ideogram 4.6's official mix (self-contained;
+                    used by the ai-toolkit entry)
     launch.py       systemd-run argv and quoting
     render.py       validate a card, card params table (formats.md order), dispatch to the backend
     diff.py         the launch gate against a frozen card in a plan or run note
@@ -136,7 +137,12 @@ folder. Re-check these after an ai-toolkit update.
   uniform t over 1000 steps (ai-toolkit's UI default for `ideogram4.6`,
   `extensions_built_in/diffusion_models/ui.tsx:2674-2711`); `sigmoid` (TrainConfig default) concentrates on
   mid noise; also `shift`, `lognorm_blend`, `weighted`. The family default is ours, `ideogram4_shift`
-  (job value `sdtrain_ideogram4_shift`): see § Parity with musubi.
+  (job value `sdtrain_ideogram4_shift`): see § Parity with musubi. Also ours, `ideogram46_official` (job value
+  `sdtrain_ideogram46_official`): Ideogram 4.6's own LoRA recipe, per sample σ = sigmoid(1.0 +
+  0.5·ln(pixels/512²) + 1.0·z), no clamp (official `examples/lora_training/train_lora.sh:57-58`; diffusers
+  `train_dreambooth_lora_ideogram4_6.py:2283-2298`, `before_denoise.py:73-83`). At 1456²: 98.0% of draws at
+  σ > 0.5, 0.03% at σ < 0.2. Registered the same way as `ideogram4_shift` (below), `balanced` only; run names
+  carry `-tsoff` (the ideogram46 family's timestep tag).
 - `timestep_bias` → `train.content_or_style` (`BaseSDTrainProcess.py:1271-1316`): `balanced` draws a uniform
   index; `style` biases toward low noise (index `(1 - u³)·1000` into the descending timesteps), `content`
   toward high noise. Our Ideogram 4 finding that a style LoRA acts at high noise makes `style` a lever to test,
