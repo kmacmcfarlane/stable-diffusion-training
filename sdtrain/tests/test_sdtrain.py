@@ -37,7 +37,8 @@ SERIES46 = os.path.join(PROJECT, "ideogram46", "2026-12-16-ideogram46-first-run"
 CARDS = {"r14": os.path.join(PROJECT, "ideogram4", "2026-12-14-cos4-floor-lr-dial", "r14.yaml"),
          "r16": os.path.join(PROJECT, "ideogram4", "2026-12-15-keeper-reseed-r16", "r16.yaml"),
          "r17": os.path.join(SERIES46, "r17.yaml"), "r18": os.path.join(SERIES46, "r18.yaml"),
-         "r19": os.path.join(PROJECT, "ideogram46", "2026-12-17-ideogram46-lr-timesteps", "r19.yaml")}
+         "r19": os.path.join(PROJECT, "ideogram46", "2026-12-17-ideogram46-lr-timesteps", "withdrawn-r19.yaml"),
+         "r19arc": os.path.join(PROJECT, "ideogram46", "2026-12-17-ideogram46-arc", "r19.yaml")}
 R18 = "r18-i46-cos4f-lr1e-4-seed7-1456-adapter-ds-v0.3"
 R19 = "r19-i46-cos4f-lr2e-4-seed7-1456-tsoff-adapter-ds-v0.3"
 R17 = "r17-i46-smoke-cos1f-lr1e-4-seed7-1456-adapter-ds-v0.3"
