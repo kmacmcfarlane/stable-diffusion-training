@@ -71,7 +71,9 @@ Reports list what was done alone in a **Done alone** group, each with how to rev
    hours, sampling). Put it to the operator as a plan (`references/formats.md`) and pass the
    plan gate; launch only on `go r<NN>`.
 4. **Launch, watched.** Long jobs run in `systemd-run --user` (or tmux) on the training host,
-   with W&B logging (credentials from the host's login, never in a command). Tell the sampler
+   with W&B logging (credentials from the host's login, never in a command). Render the launch
+   from the card with `python3 -m sdtrain render <card>`, and run `python3 -m sdtrain diff <card> <plan>`
+   against the frozen card first: launch only on exit 0 (`sdtrain/README.md`). Tell the sampler
    session before starting (VRAM). Then:
    - eager startup check until the run is confirmed taking steps
      (`scripts/watch_run.sh startup <host> <run dir> <unit>`, as a background command; the backend,
